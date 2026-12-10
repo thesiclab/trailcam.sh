@@ -1,0 +1,32 @@
+# trailcam.sh
+
+The install site for [Trailcam](https://github.com/thesiclab/trailcam), The SiC Lab’s terminal coding counterpart. The landing page works without JavaScript. Only `public/` goes to the web. No analytics, external fonts, or build step.
+
+```sh
+curl -fsSL https://trailcam.sh/install | bash
+```
+
+Read [the installer](public/install) before running it. It checks the OS and architecture, prints a plan, and reads `y` or `n` from the terminal, never from the incoming script. The default is no. To accept that same plan unattended:
+
+```sh
+curl -fsSL https://trailcam.sh/install | bash -s -- --yes
+```
+
+The installer targets Linux and macOS on x64 and ARM64. Both package managers require **Bun >=1.4.4 on PATH** to run the CLI. If Bun is missing, the plan includes installing it under your user account (requires curl and unzip). [Bun’s official macOS/Linux command](https://bun.sh/docs/installation) is `curl -fsSL https://bun.com/install | bash`. We download the same script completely over HTTPS before executing it. An older Bun is reported, not silently upgraded.
+
+Default: `bun add -g trailcam`. For npm, pass `--npm` to the installer (`bash -s -- --npm` when piped), or run `npm install --global trailcam` yourself. Use a user-writable global prefix. No step uses sudo. The installer runs the new launcher with `--version` and prints its output. Start a fresh shell if the Bun installer updated your profile.
+
+For upgrades, repeat `bun add -g trailcam` for a Bun installation. [`trailcam update`](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/releasing.md) updates an npm global installation. To remove just the CLI, use `bun remove -g trailcam` or `npm uninstall --global trailcam` with the same manager. This does not remove Bun or Trailcam session data.
+
+## Development
+
+Run from the repository root on Linux (Bash, ShellCheck and util-linux):
+
+```sh
+shellcheck public/install tests/install.sh
+bash tests/install.sh
+```
+
+The tests use temporary homes, stub package managers, and a fake download. They never fetch or install software. For the production hostname, launch prerequisites and permissions, see [DEPLOY.md](DEPLOY.md).
+
+This site and installer are [MIT licensed](LICENSE). Trailcam is an independent fork of [Oh My Pi](https://github.com/can1357/oh-my-pi). Its optional [Essence companion](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/essence.md#licenses) is separately licensed under AGPL-3.0-or-later.

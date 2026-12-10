@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() { printf 'Trailcam: %s\n' "$*" >&2; exit 1; }
+
+main() {
+  local yes=no manager=bun os arch bootstrap=no bin prefix runtime answer
+  local -a install_cmd=(bun add -g trailcam)
+  for arg in "$@"; do
+    case $arg in
+      --yes) yes=yes ;;
+      --npm) manager=npm; install_cmd=(npm install --global trailcam) ;;
+      --help|-h) printf 'Usage: bash install [--npm] [--yes]\n'; return ;;
+      *) fail "Unknown argument: $arg (use --help)" ;;
+    esac
+  done
+
+  os=$(uname -s); arch=$(uname -m)
+  printf 'Checking platform: %s %s\n' "$os" "$arch"
+  case "$os/$arch" in
+    Linux/x86_64|Linux/aarch64|Darwin/x86_64|Darwin/arm64) ;;
+    *) fail 'This installer requires macOS or Linux on x64 or ARM64.' ;;
+  esac
+  if [[ $manager == npm ]]; then
+    command -v npm >/dev/null || fail '--npm needs npm on PATH. Omit --npm to install with Bun.'
+  fi
+  if ! command -v bun >/dev/null; then
+    bootstrap=yes
+    printf 'Bun is not on PATH. Trailcam uses Bun to run, even with npm.\n'
+    command -v curl >/dev/null || fail 'Bun installation requires curl.'
+    command -v unzip >/dev/null || fail 'Bun installation requires unzip.'
+  fi
+  printf 'Install plan (no sudo):\n'
+  if [[ $bootstrap == yes ]]; then
+    printf '  Download and run the official Bash installer from https://bun.com/install.\n  It installs Bun for your user and may update your shell profile.\n'
+  fi
+  printf '  Check Bun >=1.4.4, run %s, then run trailcam --version.\n' "${install_cmd[*]}"
+  if [[ $yes == no ]]; then
+    { exec 3<>/dev/tty; } 2>/dev/null || fail 'No terminal for confirmation. Use --yes to accept the printed plan.'
+    printf 'Go ahead? [y/N] ' >&3
+    IFS= read -r answer <&3 || answer=
+    exec 3>&-
+    case $answer in y|Y) ;; *) printf 'Cancelled. Nothing installed.\n'; return 1 ;; esac
+  fi
+
+  if [[ $bootstrap == yes ]]; then
+    # Download completely before executing: https://bun.sh/docs/installation
+    (
+      printf 'Downloading the Bun installer...\n'
+      script=$(mktemp "${TMPDIR:-/tmp}/trailcam-bun.XXXXXXXX")
+      trap 'rm -f -- "$script"' EXIT
+      curl --proto '=https' --proto-redir '=https' -fsSL https://bun.com/install -o "$script"
+      printf 'Running the Bun installer...\n'
+      bash "$script" </dev/null
+    )
+    export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH"
+    printf 'For future shells, keep %s on PATH.\n' "${BUN_INSTALL:-$HOME/.bun}/bin"
+  fi
+  runtime=$(bun --version)
+  printf 'Checking Bun %s…\n' "$runtime"
+  bun -e 'process.exit(Bun.semver.satisfies(Bun.version, ">=1.4.4") ? 0 : 1)' || fail 'Install Bun 1.4.4 or newer and try again.'
+  printf 'Running %s…\n' "${install_cmd[*]}"
+  "${install_cmd[@]}" </dev/null
+  if [[ $manager == bun ]]; then
+    bin=$(bun pm bin -g)
+  else
+    prefix=$(npm prefix --global); bin=$prefix/bin
+  fi
+  [[ -x $bin/trailcam ]] || fail "The package did not install a launcher at $bin/trailcam."
+  if [[ $(type -P trailcam || :) != "$bin/trailcam" ]]; then
+    printf 'For future shells, put %s first on PATH.\n' "$bin"
+  fi
+  printf 'Running trailcam --version…\n'
+  "$bin/trailcam" --version
+}
+
+# Do not begin installation while Bash is still reading the function from curl.
+main "$@"

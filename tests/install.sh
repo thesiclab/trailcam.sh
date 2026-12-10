@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Offline integration tests. util-linux script gives Bash a controlling tty distinct from stdin.
+set -euo pipefail
+export INSTALLER
+INSTALLER=$(cd "$(dirname "$0")/.." && pwd)/public/install
+root=$(mktemp -d); trap 'rm -rf -- "$root"' EXIT
+cat >"$root/bun" <<'FAKE'
+#!/bin/bash
+set -eu
+case "$*" in
+  --version) echo 1.4.5 ;;
+  -e*) exit "${OLD_BUN:-0}" ;;
+  'add -g trailcam') echo bun-install >>"$LOG"; [[ ${FAIL_ADD:-0} == 0 ]] || exit 23; /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam" ;;
+  'pm bin -g') printf '%s\n' "$GLOBAL_BIN" ;;
+  *) exit 88 ;;
+esac
+FAKE
+cat >"$root/npm" <<'FAKE'
+#!/bin/bash
+set -eu
+case "$*" in
+  'install --global trailcam') echo npm-install >>"$LOG"; /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam" ;;
+  'prefix --global') printf '%s\n' "${GLOBAL_BIN%/bin}" ;;
+  *) exit 88 ;;
+esac
+FAKE
+cat >"$root/cli" <<'FAKE'
+#!/bin/bash
+[[ $1 == --version ]] && command -v bun >/dev/null || exit 89
+echo version >>"$LOG"; echo 'Trailcam test version'
+FAKE
+cat >"$root/curl" <<'FAKE'
+#!/bin/bash
+set -eu
+[[ $* == "--proto =https --proto-redir =https -fsSL https://bun.com/install -o "* ]] || exit 90
+echo download >>"$LOG"
+printf '%s\n' 'echo bootstrap >>"$LOG"' '/bin/mkdir -p "$BUN_INSTALL/bin"' '/bin/cp "$FIX/bun" "$BUN_INSTALL/bin/bun"' >"${!#}"
+exit "${FAIL_FETCH:-0}"
+FAKE
+cat >"$root/uname" <<'FAKE'
+#!/bin/bash
+case $1 in -s) echo "${OS:-Linux}" ;; -m) echo "${ARCH:-x86_64}" ;; *) exit 88 ;; esac
+FAKE
+chmod +x "$root"/{bun,npm,cli,curl,uname}
+run_case() (
+  local name=$1 expected=$2 status=0
+  local dir="$root/cases/$name"
+  export FIX=$root LOG="$dir/actions" HOME="$dir/home" GLOBAL_BIN="$dir/global/bin"
+  export BUN_INSTALL="$HOME/bun with spaces" TMPDIR="$dir/tmp"
+  local tools="$dir/tools" out="$dir/output"
+  mkdir -p "$tools" "$GLOBAL_BIN" "$HOME" "$TMPDIR"
+  : >"$LOG"
+  for cmd in bash unzip rm mktemp; do ln -s "$(type -P "$cmd")" "$tools/$cmd"; done
+  for cmd in curl uname npm; do ln -s "$FIX/$cmd" "$tools/$cmd"; done
+  case $name in present|npm|broken|old) ln -s "$FIX/bun" "$tools/bun" ;; esac
+  local -a args=(--yes)
+  case $name in
+    npm) args+=(--npm) ;; unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;;
+    broken) export FAIL_ADD=1 ;; failed-download) export FAIL_FETCH=22 ;; old) export OLD_BUN=1 ;;
+  esac
+  case $name in
+    decline|confirm)
+      local reply=n; [[ $name != confirm ]] || reply=y
+      # Installer text comes from stdin, but only the PTY can answer the question.
+      # shellcheck disable=SC2016 # The PTY's shell expands INSTALLER.
+      printf '%s\n' "$reply" | env PATH="$tools" SHELL=/bin/bash /usr/bin/script -qec 'bash -s <"$INSTALLER"' /dev/null >"$out" 2>&1 || status=$? ;;
+    unattended) printf 'y\n' | env PATH="$tools" /usr/bin/setsid --wait bash "$INSTALLER" >"$out" 2>&1 || status=$? ;;
+    *) env PATH="$tools" bash -s -- "${args[@]}" <"$INSTALLER" >"$out" 2>&1 || status=$? ;;
+  esac
+  local actual; actual=$(paste -sd, "$LOG")
+  [[ $actual == "$expected" ]] || { cat "$out" >&2; printf 'FAIL %s: %s, expected %s\n' "$name" "$actual" "$expected" >&2; exit 1; }
+  if [[ $expected == *version ]]; then
+    if [[ $status != 0 ]] || ! grep -Fq 'Trailcam test version' "$out"; then cat "$out" >&2; exit 1; fi
+  else
+    [[ $status != 0 ]] || { printf 'FAIL %s: expected failure\n' "$name" >&2; exit 1; }
+  fi
+  printf 'ok %s\n' "$name"
+)
+run_case present bun-install,version
+run_case npm npm-install,version
+run_case bootstrap download,bootstrap,bun-install,version
+run_case confirm download,bootstrap,bun-install,version
+run_case decline ''
+run_case unattended ''
+run_case unsupported ''
+run_case arch ''
+run_case old ''
+run_case broken bun-install
+run_case failed-download download
