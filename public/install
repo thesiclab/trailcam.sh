@@ -5,18 +5,18 @@ fail() { printf 'Trailcam: %s\n' "$*" >&2; exit 1; }
 
 main() {
   local yes=no manager=bun os arch bootstrap=no bin prefix runtime answer item17=no
-  local -a install_cmd=(bun add -g trailcam)
+  local -a install_cmd=(bun add -g @thesiclab/trailcam)
   for arg in "$@"; do
     case $arg in
       --yes) yes=yes ;;
-      --npm) manager=npm; install_cmd=(npm install --global trailcam) ;;
+      --npm) manager=npm; install_cmd=(npm install --global @thesiclab/trailcam) ;;
       --with-item17) item17=yes ;;
       --help|-h) printf 'Usage: bash install [--npm] [--yes] [--with-item17]\n  --with-item17  Prepare verified Item 17 files for a separate system install (no sudo).\n'; return ;;
       *) fail "Unknown argument: $arg (use --help)" ;;
     esac
   done
-  if [[ $item17 == yes && $EUID == 0 ]]; then
-    fail '--with-item17 requires your ordinary user account. Do not run the installer as root.'
+  if [[ $EUID == 0 ]]; then
+    fail 'Run this installer as your normal user, not root. If the npm global prefix is not writable, run npm config set prefix ~/.npm-global and add ~/.npm-global/bin to PATH.'
   fi
 
   os=$(uname -s); arch=$(uname -m)
@@ -72,6 +72,8 @@ main() {
     bin=$(bun pm bin -g)
   else
     prefix=$(npm prefix --global); bin=$prefix/bin
+    [[ $bin/trailcam -ef $prefix/lib/node_modules/@thesiclab/trailcam/dist/cli.js ]] ||
+      fail "npm did not link the scoped launcher. Remove any old package with npm uninstall -g trailcam, enable npm bin-links, and try again."
   fi
   [[ -x $bin/trailcam ]] || fail "The package did not install a launcher at $bin/trailcam."
   if [[ $(type -P trailcam || :) != "$bin/trailcam" ]]; then
