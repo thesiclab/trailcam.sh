@@ -5,11 +5,11 @@ fail() { printf 'Trailcam: %s\n' "$*" >&2; exit 1; }
 
 main() {
   local yes=no manager=bun os arch bootstrap=no bin prefix runtime answer item17=no
-  local -a install_cmd=(bun add -g trailcam)
+  local -a install_cmd=(bun add -g @thesiclab/trailcam)
   for arg in "$@"; do
     case $arg in
       --yes) yes=yes ;;
-      --npm) manager=npm; install_cmd=(npm install --global trailcam) ;;
+      --npm) manager=npm; install_cmd=(npm install --global @thesiclab/trailcam) ;;
       --with-item17) item17=yes ;;
       --help|-h) printf 'Usage: bash install [--npm] [--yes] [--with-item17]\n  --with-item17  Prepare verified Item 17 files for a separate system install (no sudo).\n'; return ;;
       *) fail "Unknown argument: $arg (use --help)" ;;

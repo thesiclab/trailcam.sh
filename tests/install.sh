@@ -10,7 +10,7 @@ set -eu
 case "$*" in
   --version) echo 1.4.5 ;;
   -e*) exit "${OLD_BUN:-0}" ;;
-  'add -g trailcam') echo bun-install >>"$LOG"; [[ ${FAIL_ADD:-0} == 0 ]] || exit 23; /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam" ;;
+  'add -g @thesiclab/trailcam') echo bun-install >>"$LOG"; [[ ${FAIL_ADD:-0} == 0 ]] || exit 23; /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam" ;;
   'pm bin -g') printf '%s\n' "$GLOBAL_BIN" ;;
   *) exit 88 ;;
 esac
@@ -19,7 +19,7 @@ cat >"$root/npm" <<'FAKE'
 #!/bin/bash
 set -eu
 case "$*" in
-  'install --global trailcam') echo npm-install >>"$LOG"; /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam" ;;
+  'install --global @thesiclab/trailcam') echo npm-install >>"$LOG"; /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam" ;;
   'prefix --global') printf '%s\n' "${GLOBAL_BIN%/bin}" ;;
   *) exit 88 ;;
 esac
