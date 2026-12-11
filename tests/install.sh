@@ -19,7 +19,11 @@ cat >"$root/npm" <<'FAKE'
 #!/bin/bash
 set -eu
 case "$*" in
-  'install --global @thesiclab/trailcam') echo npm-install >>"$LOG"; /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam" ;;
+  'install --global @thesiclab/trailcam')
+    echo npm-install >>"$LOG"
+    cli="${GLOBAL_BIN%/bin}/lib/node_modules/@thesiclab/trailcam/dist/cli.js"
+    /bin/mkdir -p "${cli%/*}"; /bin/cp "$FIX/cli" "$cli"
+    if [[ ${STALE_LINK:-0} == 1 ]]; then /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam"; else /bin/ln -s "$cli" "$GLOBAL_BIN/trailcam"; fi ;;
   'prefix --global') printf '%s\n' "${GLOBAL_BIN%/bin}" ;;
   *) exit 88 ;;
 esac
@@ -53,10 +57,10 @@ run_case() (
   : >"$LOG"
   for cmd in bash unzip rm mktemp; do ln -s "$(type -P "$cmd")" "$tools/$cmd"; done
   for cmd in curl uname npm; do ln -s "$FIX/$cmd" "$tools/$cmd"; done
-  case $name in present|npm|broken|old|item17|item17-refused) ln -s "$FIX/bun" "$tools/bun" ;; esac
+  case $name in present|npm|npm-stale|broken|old|item17|item17-refused) ln -s "$FIX/bun" "$tools/bun" ;; esac
   local -a args=(--yes)
   case $name in
-    npm) args+=(--npm) ;; unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;;
+    npm-stale) args+=(--npm); export STALE_LINK=1 ;; npm) args+=(--npm) ;; unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;;
     item17|item17-root) args+=(--with-item17) ;; item17-refused) args+=(--with-item17); export FAIL_PREPARE=1 ;;
     broken) export FAIL_ADD=1 ;; failed-download) export FAIL_FETCH=22 ;; old) export OLD_BUN=1 ;;
   esac
@@ -78,14 +82,16 @@ run_case() (
   fi
   printf 'ok %s\n' "$name"
 )
-run_case present bun-install,version
 if [[ $EUID == 0 ]]; then
+  run_case present ''
   run_case item17-root ''
-else
-  run_case item17 bun-install,version,prepare
-  run_case item17-refused bun-install,version,prepare
+  exit 0
 fi
+run_case present bun-install,version
+run_case item17 bun-install,version,prepare
+run_case item17-refused bun-install,version,prepare
 run_case npm npm-install,version
+run_case npm-stale npm-install
 run_case bootstrap download,bootstrap,bun-install,version
 run_case confirm download,bootstrap,bun-install,version
 run_case decline ''
