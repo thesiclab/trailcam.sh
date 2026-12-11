@@ -1,26 +1,92 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Install Trailcam, the terminal coding counterpart from The SiC Lab.">
-  <title>Install Trailcam · The SiC Lab</title>
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body><main>
-  <header><p class="label">The SiC Lab / Terminal tools</p><h1>Install Trailcam</h1></header>
-  <pre class="command"><code>curl -fsSL https://trailcam.sh/install | bash</code></pre>
-  <p>On Linux or macOS (x64 or ARM64), the installer shows what it will do and asks before installing anything. No sudo. <a href="/install">Read the installer</a>.</p>
-  <section><h2>Already have Bun?</h2>
-    <p>Choose one package manager. Keep Bun 1.4.4 or newer on your <code>PATH</code> either way.</p>
-    <dl><dt>Bun</dt><dd><code>bun add -g trailcam</code></dd><dt>npm</dt><dd><code>npm install --global trailcam</code></dd></dl>
-    <p>Run <code>trailcam --version</code> to check the installation. In your project directory, run <code>trailcam</code> to start a session.</p>
-  </section>
-  <section><h2>What is Trailcam?</h2>
-    <p>Trailcam is a terminal coding counterpart. Ask it to trace a function, change the code, or run tests in your checkout with the model provider you choose.</p>
-    <p>It’s an independent fork of <a href="https://github.com/can1357/oh-my-pi">Oh My Pi</a>, built on <a href="https://github.com/badlogic/pi-mono">Pi</a> by Mario Zechner. Neither upstream project endorses Trailcam.</p>
-    <p>Trailcam and its Essence adapter are <a href="https://github.com/thesiclab/trailcam/blob/main/LICENSE">MIT licensed</a>. The optional <a href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/essence.md#licenses">Essence companion is a separate AGPL-3.0-or-later package</a>.</p>
-  </section>
-  <footer><nav aria-label="Project links"><a href="https://github.com/thesiclab/trailcam">GitHub</a><a href="https://www.npmjs.com/package/trailcam">npm</a><a href="https://thesiclab.ai">The SiC Lab</a></nav></footer>
-</main></body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Install Trailcam, the terminal coding counterpart from The SiC Lab."
+    />
+    <title>Install Trailcam · The SiC Lab</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="label">The SiC Lab / Terminal tools</p>
+        <h1>Install Trailcam</h1>
+      </header>
+      <pre
+        class="command"
+      ><code>curl -fsSL https://trailcam.sh/install | bash</code></pre>
+      <p>
+        On Linux or macOS (x64 or ARM64), the installer shows what it will do
+        and asks before installing anything. No sudo.
+        <a href="/install">Read the installer</a>.
+      </p>
+      <section>
+        <h2>Already have Bun?</h2>
+        <p>
+          Choose one package manager. Keep Bun 1.4.4 or newer on your
+          <code>PATH</code> either way.
+        </p>
+        <dl>
+          <dt>Bun</dt>
+          <dd><code>bun add -g trailcam</code></dd>
+          <dt>npm</dt>
+          <dd><code>npm install --global trailcam</code></dd>
+        </dl>
+        <p>
+          Run <code>trailcam --version</code> to check the installation. In your
+          project directory, run <code>trailcam</code> to start a session.
+        </p>
+      </section>
+      <section>
+        <h2>Optional credential isolation</h2>
+        <p>
+          Item 17 keeps service credentials out of jobs. It is off by default.
+          On supported Linux x64 systems, append
+          <code>-s -- --with-item17</code> after <code>bash</code> to prepare
+          its files without sudo. Run
+          <code>trailcam item17 install</code> separately to review the system
+          changes.
+          <a
+            href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md"
+            >Installation and first service</a
+          >.
+        </p>
+      </section>
+      <section>
+        <h2>What is Trailcam?</h2>
+        <p>
+          Trailcam is a terminal coding counterpart. Ask it to trace a function,
+          change the code, or run tests in your checkout with the model provider
+          you choose.
+        </p>
+        <p>
+          It’s an independent fork of
+          <a href="https://github.com/can1357/oh-my-pi">Oh My Pi</a>, built on
+          <a href="https://github.com/badlogic/pi-mono">Pi</a> by Mario Zechner.
+          Neither upstream project endorses Trailcam.
+        </p>
+        <p>
+          Trailcam and its Essence adapter are
+          <a href="https://github.com/thesiclab/trailcam/blob/main/LICENSE"
+            >MIT licensed</a
+          >. The optional
+          <a
+            href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/essence.md#licenses"
+            >Essence companion is a separate AGPL-3.0-or-later package</a
+          >.
+        </p>
+      </section>
+      <footer>
+        <nav aria-label="Project links">
+          <a href="https://github.com/thesiclab/trailcam">GitHub</a
+          ><a href="https://www.npmjs.com/package/trailcam">npm</a
+          ><a href="https://thesiclab.ai">The SiC Lab</a>
+        </nav>
+      </footer>
+    </main>
+  </body>
 </html>
