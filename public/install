@@ -15,6 +15,9 @@ main() {
       *) fail "Unknown argument: $arg (use --help)" ;;
     esac
   done
+  if [[ $item17 == yes && $EUID == 0 ]]; then
+    fail '--with-item17 requires your ordinary user account. Do not run the installer as root.'
+  fi
 
   os=$(uname -s); arch=$(uname -m)
   printf 'Checking platform: %s %s\n' "$os" "$arch"

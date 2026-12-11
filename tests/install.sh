@@ -71,7 +71,7 @@ run_case() (
   esac
   local actual; actual=$(paste -sd, "$LOG")
   [[ $actual == "$expected" ]] || { cat "$out" >&2; printf 'FAIL %s: %s, expected %s\n' "$name" "$actual" "$expected" >&2; exit 1; }
-  if [[ $expected == *version || $name == item17 ]]; then
+  if [[ $expected == *version || ( $name == item17 && $expected == *,prepare ) ]]; then
     if [[ $status != 0 ]] || ! grep -Fq 'Trailcam test version' "$out"; then cat "$out" >&2; exit 1; fi
   else
     [[ $status != 0 ]] || { printf 'FAIL %s: expected failure\n' "$name" >&2; exit 1; }
@@ -79,8 +79,12 @@ run_case() (
   printf 'ok %s\n' "$name"
 )
 run_case present bun-install,version
-run_case item17 bun-install,version,prepare
-run_case item17-refused bun-install,version,prepare
+if [[ $EUID == 0 ]]; then
+  run_case item17 ''
+else
+  run_case item17 bun-install,version,prepare
+  run_case item17-refused bun-install,version,prepare
+fi
 run_case npm npm-install,version
 run_case bootstrap download,bootstrap,bun-install,version
 run_case confirm download,bootstrap,bun-install,version
