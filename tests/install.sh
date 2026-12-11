@@ -57,7 +57,7 @@ run_case() (
   local -a args=(--yes)
   case $name in
     npm) args+=(--npm) ;; unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;;
-    item17) args+=(--with-item17) ;; item17-refused) args+=(--with-item17); export FAIL_PREPARE=1 ;;
+    item17|item17-root) args+=(--with-item17) ;; item17-refused) args+=(--with-item17); export FAIL_PREPARE=1 ;;
     broken) export FAIL_ADD=1 ;; failed-download) export FAIL_FETCH=22 ;; old) export OLD_BUN=1 ;;
   esac
   case $name in
@@ -80,7 +80,7 @@ run_case() (
 )
 run_case present bun-install,version
 if [[ $EUID == 0 ]]; then
-  run_case item17 ''
+  run_case item17-root ''
 else
   run_case item17 bun-install,version,prepare
   run_case item17-refused bun-install,version,prepare
