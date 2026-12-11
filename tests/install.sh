@@ -26,6 +26,7 @@ esac
 FAKE
 cat >"$root/cli" <<'FAKE'
 #!/bin/bash
+if [[ $* == 'item17 prepare' ]]; then echo prepare >>"$LOG"; exit "${FAIL_PREPARE:-0}"; fi
 [[ $1 == --version ]] && command -v bun >/dev/null || exit 89
 echo version >>"$LOG"; echo 'Trailcam test version'
 FAKE
@@ -52,10 +53,11 @@ run_case() (
   : >"$LOG"
   for cmd in bash unzip rm mktemp; do ln -s "$(type -P "$cmd")" "$tools/$cmd"; done
   for cmd in curl uname npm; do ln -s "$FIX/$cmd" "$tools/$cmd"; done
-  case $name in present|npm|broken|old) ln -s "$FIX/bun" "$tools/bun" ;; esac
+  case $name in present|npm|broken|old|item17|item17-refused) ln -s "$FIX/bun" "$tools/bun" ;; esac
   local -a args=(--yes)
   case $name in
     npm) args+=(--npm) ;; unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;;
+    item17) args+=(--with-item17) ;; item17-refused) args+=(--with-item17); export FAIL_PREPARE=1 ;;
     broken) export FAIL_ADD=1 ;; failed-download) export FAIL_FETCH=22 ;; old) export OLD_BUN=1 ;;
   esac
   case $name in
@@ -69,7 +71,7 @@ run_case() (
   esac
   local actual; actual=$(paste -sd, "$LOG")
   [[ $actual == "$expected" ]] || { cat "$out" >&2; printf 'FAIL %s: %s, expected %s\n' "$name" "$actual" "$expected" >&2; exit 1; }
-  if [[ $expected == *version ]]; then
+  if [[ $expected == *version || $name == item17 ]]; then
     if [[ $status != 0 ]] || ! grep -Fq 'Trailcam test version' "$out"; then cat "$out" >&2; exit 1; fi
   else
     [[ $status != 0 ]] || { printf 'FAIL %s: expected failure\n' "$name" >&2; exit 1; }
@@ -77,6 +79,8 @@ run_case() (
   printf 'ok %s\n' "$name"
 )
 run_case present bun-install,version
+run_case item17 bun-install,version,prepare
+run_case item17-refused bun-install,version,prepare
 run_case npm npm-install,version
 run_case bootstrap download,bootstrap,bun-install,version
 run_case confirm download,bootstrap,bun-install,version

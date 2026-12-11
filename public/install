@@ -4,13 +4,14 @@ set -euo pipefail
 fail() { printf 'Trailcam: %s\n' "$*" >&2; exit 1; }
 
 main() {
-  local yes=no manager=bun os arch bootstrap=no bin prefix runtime answer
+  local yes=no manager=bun os arch bootstrap=no bin prefix runtime answer item17=no
   local -a install_cmd=(bun add -g trailcam)
   for arg in "$@"; do
     case $arg in
       --yes) yes=yes ;;
       --npm) manager=npm; install_cmd=(npm install --global trailcam) ;;
-      --help|-h) printf 'Usage: bash install [--npm] [--yes]\n'; return ;;
+      --with-item17) item17=yes ;;
+      --help|-h) printf 'Usage: bash install [--npm] [--yes] [--with-item17]\n  --with-item17  Prepare verified Item 17 files for a separate system install (no sudo).\n'; return ;;
       *) fail "Unknown argument: $arg (use --help)" ;;
     esac
   done
@@ -35,6 +36,9 @@ main() {
     printf '  Download and run the official Bash installer from https://bun.com/install.\n  It installs Bun for your user and may update your shell profile.\n'
   fi
   printf '  Check Bun >=1.4.4, run %s, then run trailcam --version.\n' "${install_cmd[*]}"
+  if [[ $item17 == yes ]]; then
+    printf '  Prepare the optional Item 17 credential pipe as your user. No system services will be installed.\n'
+  fi
   if [[ $yes == no ]]; then
     { exec 3<>/dev/tty; } 2>/dev/null || fail 'No terminal for confirmation. Use --yes to accept the printed plan.'
     printf 'Go ahead? [y/N] ' >&3
@@ -72,6 +76,10 @@ main() {
   fi
   printf 'Running trailcam --version…\n'
   "$bin/trailcam" --version
+  if [[ $item17 == yes ]]; then
+    printf 'Trailcam is installed. Preparing Item 17 (no sudo)…\n'
+    "$bin/trailcam" item17 prepare </dev/null
+  fi
 }
 
 # Do not begin installation while Bash is still reading the function from curl.

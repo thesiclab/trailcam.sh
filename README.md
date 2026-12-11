@@ -16,6 +16,8 @@ The installer targets Linux and macOS on x64 and ARM64. Both package managers re
 
 Default: `bun add -g trailcam`. For npm, pass `--npm` to the installer (`bash -s -- --npm` when piped), or run `npm install --global trailcam` yourself. Use a user-writable global prefix. No step uses sudo. The installer runs the new launcher with `--version` and prints its output. Start a fresh shell if the Bun installer updated your profile.
 
+Item 17 is off by default. On Linux x64 with systemd, pass `--with-item17` to prepare verified files as your user. `--yes` does not authorize root. Run `trailcam item17 install` separately to see the system plan and decide. Direct Bun/npm users can start with the same command. See [Item 17 in Trailcam](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md).
+
 For upgrades, repeat `bun add -g trailcam` for a Bun installation. [`trailcam update`](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/releasing.md) updates an npm global installation. To remove just the CLI, use `bun remove -g trailcam` or `npm uninstall --global trailcam` with the same manager. This does not remove Bun or Trailcam session data.
 
 ## Development
