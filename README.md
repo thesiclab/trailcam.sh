@@ -33,4 +33,4 @@ bash tests/install.sh
 
 The tests use temporary homes, stub package managers, and a fake download. They never fetch or install software. For the production hostname, launch prerequisites and permissions, see [DEPLOY.md](DEPLOY.md).
 
-This site and installer are [MIT licensed](LICENSE). Trailcam is an independent fork of [Oh My Pi](https://github.com/can1357/oh-my-pi). Its optional [Essence companion](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/essence.md#licenses) is separately licensed under AGPL-3.0-or-later.
+This site and installer are [MIT licensed](LICENSE). Trailcam is an independent fork of [Oh My Pi](https://github.com/can1357/oh-my-pi). Its optional [Essence companion](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/essence.md#licenses) is a separate package, also MIT licensed.
