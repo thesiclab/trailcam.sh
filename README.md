@@ -6,7 +6,7 @@ The install site for [Trailcam](https://github.com/thesiclab/trailcam), The SiC 
 curl -fsSL https://trailcam.sh/install | bash
 ```
 
-Read [the installer](public/install) before running it. It checks the OS and architecture, prints a plan, and reads `y` or `n` from the terminal, never from the incoming script. The default is no. To accept that same plan unattended:
+Read [the installer](public/install) before running it. It checks the OS and architecture, says which systems are supported (Ubuntu 24.04+ and Debian 13 on Linux x64; on other systems Trailcam runs but Item 17 will not install), prints a plan, and reads `y` or `n` from the terminal, never from the incoming script. The default is no. When it is done, open a new terminal and run `trailcam setup`. To accept that same plan unattended:
 
 ```sh
 curl -fsSL https://trailcam.sh/install | bash -s -- --yes

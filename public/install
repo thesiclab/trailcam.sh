@@ -25,6 +25,7 @@ main() {
     Linux/x86_64|Linux/aarch64|Darwin/x86_64|Darwin/arm64) ;;
     *) fail 'This installer requires macOS or Linux on x64 or ARM64.' ;;
   esac
+  printf 'Supported: Ubuntu 24.04+ and Debian 13, Linux x64.\nOther systems: Trailcam runs; Item 17 will not install.\n'
   if [[ $manager == npm ]]; then
     command -v npm >/dev/null || fail '--npm needs npm on PATH. Omit --npm to install with Bun.'
   fi
@@ -85,6 +86,7 @@ main() {
     printf 'Trailcam is installed. Preparing Item 17 (no sudo)…\n'
     "$bin/trailcam" item17 prepare </dev/null
   fi
+  printf 'Open a new terminal, then run: trailcam setup\n'
 }
 
 # Do not begin installation while Bash is still reading the function from curl.
