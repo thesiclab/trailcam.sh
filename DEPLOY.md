@@ -1,48 +1,59 @@
 # Deploy trailcam.sh
 
-Use **Workers Static Assets** rather than Pages. Both can host a static site at an apex and serve static requests without a per-request charge. Workers serves `public/` directly without a function, a build, or a second hosting project. The custom domain lives in the same Wrangler config as the assets. [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) · [Pages comparison](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/).
+The site is the Worker `trailcam-install` in The SiC Lab’s Cloudflare account, built on **Workers Static Assets**. It has no Worker script: Cloudflare serves `public/` directly, and `public/_headers` sets the response headers. The custom domain `trailcam.sh` is attached to the Worker. [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/).
 
-Deployment is manual. CI tests the script. It does not use a Cloudflare token or deploy on push.
+Deployment is manual. CI tests the installer. It does not use a Cloudflare token or deploy on push.
 
-## Before the first deploy
+Deploys go through the gateway’s Cloudflare MCP (`execute`, `search`, `docs`), which holds the lab’s one Cloudflare login. Do not create Cloudflare API tokens for this site. Read the current [Direct Upload](https://developers.cloudflare.com/workers/static-assets/direct-upload/) docs before a deploy; the API can change.
 
-1. Create the empty public `thesiclab/trailcam.sh` GitHub repository and publish the reviewed local commit there. Do not initialize a second README or license on GitHub.
-2. Before deploying the installer, run `npm view @thesiclab/trailcam@latest version bin.trailcam repository.url`. Confirm a stable version, launcher `dist/cli.js`, and repository `thesiclab/trailcam`. A bootstrap prerelease or GitHub release alone is not sufficient.
-3. In The SiC Lab’s Cloudflare account, check that the `trailcam.sh` zone is **Active** and uses `chuck.ns.cloudflare.com` and `walk.ns.cloudflare.com`. The apex must be free for this Worker. Do **not** create an A, AAAA or CNAME record. A [Workers Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) provisions the DNS record and TLS certificate. Stop if there is an existing hostname conflict.
-4. Create a short-lived [custom API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) named `trailcam-install-bootstrap`. Scope it to **The SiC Lab account only**. For this first deploy grant **Workers product → Admin** (creating a new Worker requires product-level Admin), plus **Zone → Workers Routes → Write** for **trailcam.sh only** (attaching the apex). Do not grant DNS Edit, Pages, storage or access to other zones. [Workers roles, scoping and Wrangler command requirements](https://developers.cloudflare.com/workers/authorization/workers/).
+## Before a deploy
 
-## Run the deploy
+1. Merge the change to `main` and wait for green CI. Locally, from the repository root:
 
-Use a trusted terminal, from the repository root, with Node 22.19+ and npm. Supply `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the environment through your secret manager. Do not put the token in a file in this checkout, in shell history, or in GitHub. [Wrangler environment variables](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/).
+   ```sh
+   shellcheck public/install tests/install.sh && bash tests/install.sh
+   ```
 
-```sh
-shellcheck public/install tests/install.sh && bash tests/install.sh
-```
+2. If the installer changed the package it installs, run `npm view @thesiclab/trailcam@latest version bin.trailcam repository.url`. Confirm a stable version, launcher `dist/cli.js`, and repository `thesiclab/trailcam`.
+3. Note the version ID that is live now (`GET /accounts/{account_id}/workers/scripts/trailcam-install/deployments`). It is the rollback target.
 
-When the checks pass and the release is approved, run interactively:
+## Upload a version
 
-```sh
-npx --yes wrangler@4.173.1 deploy --config wrangler.jsonc
-```
+Upload a new version and deploy it. Do not re-upload the Worker with `PUT /workers/scripts/trailcam-install` and do not touch custom domains or routes: a version deploy leaves the `trailcam.sh` domain as it is. [Versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/).
 
-This publishes `public/` and binds only `trailcam.sh` to `trailcam-install`. Decline any prompt to replace an existing origin or DNS record. No separate `www` or `workers.dev` endpoint is configured. After DNS and TLS are ready, check the live page and compare the installer **without executing it**:
+Run each step with the MCP `execute` tool, using the session’s authorization:
+
+1. **Manifest.** `POST /accounts/{account_id}/workers/scripts/trailcam-install/assets-upload-session` with `{ "manifest": { "/index.html": { "hash", "size" }, ... } }`. List every file in `public/` except `_headers`. The hash is the first 32 hex characters of SHA-256 over the file’s base64 text followed by its extension without the dot (`install` has none). The response gives an upload JWT and `buckets` of hashes to send.
+2. **Files.** For each bucket, `POST /accounts/{account_id}/workers/assets/upload?base64=true` with `Authorization: Bearer <upload JWT>` and multipart form data: one part per hash, named by the hash, holding the base64 file text, with the file’s content type (`text/html`, `text/css`, `application/octet-stream` for `install`). The last upload returns the completion JWT. If `buckets` is empty, the manifest response JWT is already the completion JWT.
+3. **Version.** `POST /accounts/{account_id}/workers/scripts/trailcam-install/versions` with one multipart part `metadata` (JSON):
+
+   ```json
+   {
+     "compatibility_date": "2026-12-10",
+     "assets": { "jwt": "<completion JWT>", "config": { "_headers": "<contents of public/_headers>" } },
+     "annotations": { "workers/message": "trailcam.sh <short sha>: <change>", "workers/commit_sha": "<full sha>" }
+   }
+   ```
+
+   Keep `compatibility_date` equal to `wrangler.jsonc`. Check that the returned version shows the `/install` headers rule. Note the version ID.
+4. **Deploy.** `POST /accounts/{account_id}/workers/scripts/trailcam-install/deployments` with `{ "strategy": "percentage", "versions": [{ "version_id": "<new>", "percentage": 100 }] }`.
+
+## Live checks
+
+Compare the live files with the checkout **without executing the installer**:
 
 ```bash
 set -o pipefail
-curl -fsS https://trailcam.sh/ -o /dev/null && curl -fsS https://trailcam.sh/install | cmp public/install -
+curl -fsS https://trailcam.sh/install | cmp public/install - && curl -fsS https://trailcam.sh/ | cmp public/index.html -
+curl -sSI https://trailcam.sh/install | grep -i -E 'content-type|cache-control'
 ```
 
-Only then merge links to the public site. Revoke the bootstrap token after launch.
+`/install` must be `text/plain; charset=UTF-8` with `Cache-Control: no-cache`. The edge may serve the old files for a few seconds after the deploy.
 
-## Later asset updates
+## Roll back
 
-Use a separate token with **Editor on the existing `trailcam-install` Worker only**. To avoid changing the custom-domain trigger, upload and deploy a version instead of reapplying triggers:
+Deploy the previous version ID at 100% with the same `deployments` call, then repeat the live checks.
 
-```sh
-npx --yes wrangler@4.173.1 versions upload --config wrangler.jsonc
-npx --yes wrangler@4.173.1 versions deploy --config wrangler.jsonc
-```
+## Changing the domain
 
-Select the version ID printed by the upload and send 100% of traffic to it. Repeat the live checks. If a change fails, use `npx --yes wrangler@4.173.1 rollback --config wrangler.jsonc` and confirm the known-good version. [Versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/).
-
-Changing the domain itself is a separate operation: use Workers **product-level Editor** and **Workers Routes Write** on the affected zone. Cloudflare documents that custom-domain management does not support per-Worker roles. Do not keep bootstrap Admin or zone permissions on the routine asset-deploy token.
+Changing the custom domain is a separate operation through `/accounts/{account_id}/workers/domains`. A routine asset deploy never needs it. `wrangler.jsonc` records the intended Worker name, compatibility date, domain and assets directory.
