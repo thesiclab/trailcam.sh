@@ -77,9 +77,16 @@ run_case() (
   [[ $actual == "$expected" ]] || { cat "$out" >&2; printf 'FAIL %s: %s, expected %s\n' "$name" "$actual" "$expected" >&2; exit 1; }
   if [[ $expected == *version || ( $name == item17 && $expected == *,prepare ) ]]; then
     if [[ $status != 0 ]] || ! grep -Fq 'Trailcam test version' "$out"; then cat "$out" >&2; exit 1; fi
+    [[ $(tail -n 1 "$out" | tr -d '\r') == 'Open a new terminal, then run: trailcam setup' ]] || { cat "$out" >&2; printf 'FAIL %s: no next step\n' "$name" >&2; exit 1; }
   else
     [[ $status != 0 ]] || { printf 'FAIL %s: expected failure\n' "$name" >&2; exit 1; }
   fi
+  # The supported systems show before the plan, whether or not the person goes ahead.
+  case $name in unsupported|arch) ;; *)
+    if ! grep -Fq 'Supported: Ubuntu 24.04+ and Debian 13, Linux x64.' "$out" || ! grep -Fq 'Other systems: Trailcam runs; Item 17 will not install.' "$out"; then
+      cat "$out" >&2; printf 'FAIL %s: no supported systems line\n' "$name" >&2; exit 1
+    fi ;;
+  esac
   printf 'ok %s\n' "$name"
 )
 if [[ $EUID == 0 ]]; then
