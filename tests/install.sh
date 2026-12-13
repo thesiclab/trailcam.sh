@@ -11,6 +11,9 @@ case "$*" in
   --version) echo 1.4.5 ;;
   -e*) exit "${OLD_BUN:-0}" ;;
   'add -g @thesiclab/trailcam') echo bun-install >>"$LOG"; [[ ${FAIL_ADD:-0} == 0 ]] || exit 23; /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam" ;;
+  'remove -g @thesiclab/trailcam')
+    echo bun-remove >>"$LOG"
+    /bin/rm -rf -- "${BUN_INSTALL_GLOBAL_DIR:-${BUN_INSTALL:-$HOME/.bun}/install/global}/node_modules/@thesiclab/trailcam" ;;
   'pm bin -g') printf '%s\n' "$GLOBAL_BIN" ;;
   *) exit 88 ;;
 esac
@@ -24,7 +27,12 @@ case "$*" in
     cli="${GLOBAL_BIN%/bin}/lib/node_modules/@thesiclab/trailcam/dist/cli.js"
     /bin/mkdir -p "${cli%/*}"; /bin/cp "$FIX/cli" "$cli"
     if [[ ${STALE_LINK:-0} == 1 ]]; then /bin/cp "$FIX/cli" "$GLOBAL_BIN/trailcam"; else /bin/ln -s "$cli" "$GLOBAL_BIN/trailcam"; fi ;;
-  'prefix --global') printf '%s\n' "${GLOBAL_BIN%/bin}" ;;
+  'prefix --global') printf '%s\n' "$NPM_PREFIX" ;;
+  'uninstall --global --prefix '*)
+    [[ $# == 5 && $4 == "$NPM_PREFIX" && $5 == @thesiclab/trailcam ]] || exit 88
+    echo npm-remove >>"$LOG"
+    [[ ${FAIL_REMOVE:-0} == 0 ]] || exit 24
+    /bin/rm -rf -- "$NPM_PREFIX/lib/node_modules/@thesiclab/trailcam" "$NPM_PREFIX/bin/trailcam" ;;
   *) exit 88 ;;
 esac
 FAKE
@@ -55,15 +63,36 @@ run_case() (
   local dir="$root/cases/$name"
   export FIX=$root LOG="$dir/actions" HOME="$dir/home" GLOBAL_BIN="$dir/global/bin"
   export BUN_INSTALL="$HOME/bun with spaces" TMPDIR="$dir/tmp"
+  export NPM_PREFIX=${GLOBAL_BIN%/bin}
+  unset BUN_INSTALL_GLOBAL_DIR
   local tools="$dir/tools" out="$dir/output" unsafe='' target_dir="${GLOBAL_BIN%/bin}/lib/node_modules/@thesiclab/trailcam/dist"
+  local other_copy='' remove_hint path=$tools
   mkdir -p "$tools" "$GLOBAL_BIN" "$HOME" "$TMPDIR"
   : >"$LOG"
   for cmd in bash unzip rm mktemp stat readlink id; do ln -s "$(type -P "$cmd")" "$tools/$cmd"; done
   for cmd in curl uname npm; do ln -s "$FIX/$cmd" "$tools/$cmd"; done
-  case $name in present|npm*|broken|old|item17|item17-refused|unsafe-bin|unsafe-parent|upg-bin) ln -s "$FIX/bun" "$tools/bun" ;; esac
+  case $name in present|npm*|other-npm-*|broken|old|item17|item17-refused|unsafe-bin|unsafe-parent|upg-bin) ln -s "$FIX/bun" "$tools/bun" ;; esac
   local -a args=(--yes)
   case $name in
-    npm-stale) args+=(--npm); export STALE_LINK=1 ;; npm) args+=(--npm) ;; unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;;
+    other-npm-*)
+      NPM_PREFIX="$dir/npm global"
+      other_copy=$NPM_PREFIX/lib/node_modules/@thesiclab/trailcam
+      printf -v remove_hint 'npm uninstall --global --prefix %q @thesiclab/trailcam' "$NPM_PREFIX"
+      mkdir -p "$other_copy" "$NPM_PREFIX/bin"
+      ln -s "$FIX/cli" "$NPM_PREFIX/bin/trailcam"
+      path="$tools:$NPM_PREFIX/bin:$GLOBAL_BIN" ;;
+    npm-other-bun|npm-stale|bootstrap-npm)
+      if [[ $name == npm-other-bun ]]; then
+        export BUN_INSTALL_GLOBAL_DIR="$HOME/custom bun globals"
+      fi
+      other_copy=${BUN_INSTALL_GLOBAL_DIR:-$BUN_INSTALL/install/global}/node_modules/@thesiclab/trailcam
+      remove_hint='bun remove -g @thesiclab/trailcam'
+      mkdir -p "$other_copy" ;;
+  esac
+  case $name in
+    npm-stale) args+=(--npm); export STALE_LINK=1 ;;
+    npm|npm-other-bun|bootstrap-npm) args+=(--npm) ;;
+    unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;;
     npm-unsafe-target-dir) args+=(--npm); mkdir -p "$target_dir"; unsafe=$target_dir ;;
     npm-unsafe-target) args+=(--npm); mkdir -p "$target_dir"; unsafe=$target_dir/cli.js; : >"$unsafe" ;;
     unsafe-bin) unsafe=$GLOBAL_BIN ;;
@@ -72,17 +101,19 @@ run_case() (
     upg-bin) chmod 0775 "$GLOBAL_BIN" ;;
     sticky-tmp) chmod 1777 "$TMPDIR" ;;
     item17|item17-root) args+=(--with-item17) ;; item17-refused) args+=(--with-item17); export FAIL_PREPARE=1 ;;
+    other-npm-failed) export FAIL_REMOVE=1 ;;
     broken) export FAIL_ADD=1 ;; failed-download) export FAIL_FETCH=22 ;; old) export OLD_BUN=1 ;;
   esac
   if [[ -n $unsafe ]]; then chmod 0777 "$unsafe"; fi
   case $name in
-    decline|confirm)
-      local reply=n; [[ $name != confirm ]] || reply=y
+    decline|confirm|other-npm-kept)
+      local -a replies=(n)
+      case $name in confirm) replies=(y) ;; other-npm-kept) replies=(y n) ;; esac
       # Installer text comes from stdin, but only the PTY can answer the question.
       # shellcheck disable=SC2016 # The PTY's shell expands INSTALLER.
-      printf '%s\n' "$reply" | env PATH="$tools" SHELL=/bin/bash /usr/bin/script -qec 'bash -s <"$INSTALLER"' /dev/null >"$out" 2>&1 || status=$? ;;
+      printf '%s\n' "${replies[@]}" | env PATH="$path" SHELL=/bin/bash /usr/bin/script -qec 'bash -s <"$INSTALLER"' /dev/null >"$out" 2>&1 || status=$? ;;
     unattended) printf 'y\n' | env PATH="$tools" /usr/bin/setsid --wait bash "$INSTALLER" >"$out" 2>&1 || status=$? ;;
-    *) env PATH="$tools" bash -s -- "${args[@]}" <"$INSTALLER" >"$out" 2>&1 || status=$? ;;
+    *) env PATH="$path" bash -s -- "${args[@]}" <"$INSTALLER" >"$out" 2>&1 || status=$? ;;
   esac
   local actual; actual=$(paste -sd, "$LOG")
   [[ $actual == "$expected" ]] || { cat "$out" >&2; printf 'FAIL %s: %s, expected %s\n' "$name" "$actual" "$expected" >&2; exit 1; }
@@ -94,6 +125,38 @@ run_case() (
   fi
   if [[ -n $unsafe ]] && ! grep -Fq "Trailcam: $unsafe is writable by other users; fix its permissions" "$out"; then
     cat "$out" >&2; printf 'FAIL %s: no permission diagnostic for %s\n' "$name" "$unsafe" >&2; exit 1
+  fi
+  case $name in
+    other-npm-*|npm-other-bun|npm-stale)
+      if ! grep -Fxq "  Then offer to remove the other copy at $other_copy ($remove_hint), so only one Trailcam remains." < <(tr -d '\r' <"$out"); then
+        cat "$out" >&2; printf 'FAIL %s: missing removal plan\n' "$name" >&2; exit 1
+      fi ;;
+    *)
+      if grep -Eq 'Then offer to remove the other copy|Remove the other Trailcam copy' "$out"; then
+        cat "$out" >&2; printf 'FAIL %s: unexpected removal offer\n' "$name" >&2; exit 1
+      fi ;;
+  esac
+  case $name in
+    other-npm-removed|npm-other-bun)
+      if [[ -e $other_copy ]] || ! grep -Fxq 'Removed the other copy.' "$out" || grep -Fq 'Remove the other Trailcam copy' "$out"; then
+        cat "$out" >&2; printf 'FAIL %s: expected unattended removal\n' "$name" >&2; exit 1
+      fi ;;
+    other-npm-kept)
+      if [[ ! -d $other_copy ]] || ! grep -Fq "Remove the other Trailcam copy at $other_copy? [y/N] " "$out" ||
+        ! grep -Fq "Kept the other copy at $other_copy. Remove it later with: $remove_hint" "$out"; then
+        cat "$out" >&2; printf 'FAIL %s: expected an offer and the command to remove the kept copy\n' "$name" >&2; exit 1
+      fi ;;
+    other-npm-failed)
+      if [[ ! -d $other_copy ]] || ! grep -Fxq "Could not remove the other copy. Run: $remove_hint" "$out"; then
+        cat "$out" >&2; printf 'FAIL %s: expected the command to retry removal\n' "$name" >&2; exit 1
+      fi ;;
+    npm-stale|bootstrap-npm)
+      if [[ ! -d $other_copy ]]; then
+        cat "$out" >&2; printf 'FAIL %s: the other copy was not kept\n' "$name" >&2; exit 1
+      fi ;;
+  esac
+  if [[ $name == other-npm-removed ]] && grep -Fq 'first on PATH.' "$out"; then
+    cat "$out" >&2; printf 'FAIL %s: PATH advice did not account for removal\n' "$name" >&2; exit 1
   fi
   shopt -s nullglob
   local -a downloads=("$TMPDIR"/trailcam-bun.*)
@@ -118,6 +181,11 @@ run_case item17 bun-install,version,prepare
 run_case item17-refused bun-install,version,prepare
 run_case npm npm-install,version
 run_case npm-stale npm-install
+run_case other-npm-removed bun-install,npm-remove,version
+run_case other-npm-kept bun-install,version
+run_case other-npm-failed bun-install,npm-remove,version
+run_case npm-other-bun npm-install,bun-remove,version
+run_case bootstrap-npm download,bootstrap,npm-install,version
 run_case bootstrap download,bootstrap,bun-install,version
 run_case confirm download,bootstrap,bun-install,version
 run_case decline ''

@@ -29,6 +29,8 @@ check_path() {
 main() {
   local yes=no manager=bun os arch bootstrap=no bin real_bin prefix runtime answer item17=no launcher
   local -a install_cmd=(bun add -g @thesiclab/trailcam)
+  local other_copy='' remove_hint
+  local -a remove_cmd
   for arg in "$@"; do
     case $arg in
       --yes) yes=yes ;;
@@ -58,11 +60,27 @@ main() {
     command -v curl >/dev/null || fail 'Bun installation requires curl.'
     command -v unzip >/dev/null || fail 'Bun installation requires unzip.'
   fi
+  if [[ $manager == npm && $bootstrap == no ]]; then
+    other_copy=${BUN_INSTALL_GLOBAL_DIR:-${BUN_INSTALL:-$HOME/.bun}/install/global}/node_modules/@thesiclab/trailcam
+    remove_cmd=(bun remove -g @thesiclab/trailcam)
+  elif [[ $manager == bun ]] && command -v npm >/dev/null && prefix=$(npm prefix --global 2>/dev/null) && [[ -n $prefix ]]; then
+    other_copy=$prefix/lib/node_modules/@thesiclab/trailcam
+    remove_cmd=(npm uninstall --global --prefix "$prefix" @thesiclab/trailcam)
+  fi
+  if [[ -e $other_copy ]]; then
+    printf -v remove_hint '%q ' "${remove_cmd[@]}"
+    remove_hint=${remove_hint% }
+  else
+    other_copy=
+  fi
   printf 'Install plan (no sudo):\n'
   if [[ $bootstrap == yes ]]; then
     printf '  Download and run the official Bash installer from https://bun.com/install.\n  It installs Bun for your user and may update your shell profile.\n'
   fi
   printf '  Check Bun >=1.4.4, run %s, then run trailcam --version.\n' "${install_cmd[*]}"
+  if [[ -n $other_copy ]]; then
+    printf '  Then offer to remove the other copy at %s (%s), so only one Trailcam remains.\n' "$other_copy" "$remove_hint"
+  fi
   if [[ $item17 == yes ]]; then
     printf '  Prepare the optional Item 17 credential pipe as your user. No system services will be installed.\n'
   fi
@@ -112,6 +130,25 @@ main() {
   [[ -f $launcher && -x $launcher ]] || fail "The package did not install a launcher at $bin/trailcam."
   if [[ $manager == npm && ! $launcher -ef $prefix/lib/node_modules/@thesiclab/trailcam/dist/cli.js ]]; then
     fail "npm did not link the scoped launcher. Remove any old package with npm uninstall -g trailcam, enable npm bin-links, and try again."
+  fi
+  if [[ -n $other_copy ]]; then
+    answer=
+    if [[ $yes == yes ]]; then
+      answer=y
+    elif { exec 3<>/dev/tty; } 2>/dev/null; then
+      printf 'Remove the other Trailcam copy at %s? [y/N] ' "$other_copy" >&3
+      IFS= read -r answer <&3 || answer=
+      exec 3>&-
+    fi
+    if [[ $answer == [yY] ]]; then
+      if "${remove_cmd[@]}" </dev/null; then
+        printf 'Removed the other copy.\n'
+      else
+        printf 'Could not remove the other copy. Run: %s\n' "$remove_hint" >&2
+      fi
+    else
+      printf 'Kept the other copy at %s. Remove it later with: %s\n' "$other_copy" "$remove_hint"
+    fi
   fi
   if [[ $(type -P trailcam || :) != "$bin/trailcam" ]]; then
     printf 'For future shells, put %s first on PATH.\n' "$bin"
