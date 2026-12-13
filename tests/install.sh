@@ -38,8 +38,11 @@ cat >"$root/curl" <<'FAKE'
 #!/bin/bash
 set -eu
 [[ $* == "--proto =https --proto-redir =https -fsSL https://bun.com/install -o "* ]] || exit 90
+out=${!#}
+[[ $out == "$(readlink -f -- "$TMPDIR")"/trailcam-bun.????????/install.sh &&
+  $(stat -c '%a' "${out%/*}") == 700 ]] || exit 91
 echo download >>"$LOG"
-printf '%s\n' 'echo bootstrap >>"$LOG"' '/bin/mkdir -p "$BUN_INSTALL/bin"' '/bin/cp "$FIX/bun" "$BUN_INSTALL/bin/bun"' >"${!#}"
+printf '%s\n' 'echo bootstrap >>"$LOG"' '/bin/mkdir -p "$BUN_INSTALL/bin"' '/bin/cp "$FIX/bun" "$BUN_INSTALL/bin/bun"' >"$out"
 exit "${FAIL_FETCH:-0}"
 FAKE
 cat >"$root/uname" <<'FAKE'
@@ -52,18 +55,26 @@ run_case() (
   local dir="$root/cases/$name"
   export FIX=$root LOG="$dir/actions" HOME="$dir/home" GLOBAL_BIN="$dir/global/bin"
   export BUN_INSTALL="$HOME/bun with spaces" TMPDIR="$dir/tmp"
-  local tools="$dir/tools" out="$dir/output"
+  local tools="$dir/tools" out="$dir/output" unsafe='' target_dir="${GLOBAL_BIN%/bin}/lib/node_modules/@thesiclab/trailcam/dist"
   mkdir -p "$tools" "$GLOBAL_BIN" "$HOME" "$TMPDIR"
   : >"$LOG"
-  for cmd in bash unzip rm mktemp; do ln -s "$(type -P "$cmd")" "$tools/$cmd"; done
+  for cmd in bash unzip rm mktemp stat readlink id; do ln -s "$(type -P "$cmd")" "$tools/$cmd"; done
   for cmd in curl uname npm; do ln -s "$FIX/$cmd" "$tools/$cmd"; done
-  case $name in present|npm|npm-stale|broken|old|item17|item17-refused) ln -s "$FIX/bun" "$tools/bun" ;; esac
+  case $name in present|npm*|broken|old|item17|item17-refused|unsafe-bin|unsafe-parent|upg-bin) ln -s "$FIX/bun" "$tools/bun" ;; esac
   local -a args=(--yes)
   case $name in
     npm-stale) args+=(--npm); export STALE_LINK=1 ;; npm) args+=(--npm) ;; unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;;
+    npm-unsafe-target-dir) args+=(--npm); mkdir -p "$target_dir"; unsafe=$target_dir ;;
+    npm-unsafe-target) args+=(--npm); mkdir -p "$target_dir"; unsafe=$target_dir/cli.js; : >"$unsafe" ;;
+    unsafe-bin) unsafe=$GLOBAL_BIN ;;
+    unsafe-parent) unsafe=${GLOBAL_BIN%/bin} ;;
+    unsafe-tmp) unsafe=$TMPDIR ;;
+    upg-bin) chmod 0775 "$GLOBAL_BIN" ;;
+    sticky-tmp) chmod 1777 "$TMPDIR" ;;
     item17|item17-root) args+=(--with-item17) ;; item17-refused) args+=(--with-item17); export FAIL_PREPARE=1 ;;
     broken) export FAIL_ADD=1 ;; failed-download) export FAIL_FETCH=22 ;; old) export OLD_BUN=1 ;;
   esac
+  if [[ -n $unsafe ]]; then chmod 0777 "$unsafe"; fi
   case $name in
     decline|confirm)
       local reply=n; [[ $name != confirm ]] || reply=y
@@ -80,6 +91,14 @@ run_case() (
     [[ $(tail -n 1 "$out" | tr -d '\r') == 'Open a new terminal, then run: trailcam setup' ]] || { cat "$out" >&2; printf 'FAIL %s: no next step\n' "$name" >&2; exit 1; }
   else
     [[ $status != 0 ]] || { printf 'FAIL %s: expected failure\n' "$name" >&2; exit 1; }
+  fi
+  if [[ -n $unsafe ]] && ! grep -Fq "Trailcam: $unsafe is writable by other users; fix its permissions" "$out"; then
+    cat "$out" >&2; printf 'FAIL %s: no permission diagnostic for %s\n' "$name" "$unsafe" >&2; exit 1
+  fi
+  shopt -s nullglob
+  local -a downloads=("$TMPDIR"/trailcam-bun.*)
+  if (( ${#downloads[@]} )); then
+    printf 'FAIL %s: Bun download was not cleaned up\n' "$name" >&2; exit 1
   fi
   # The supported systems show before the plan, whether or not the person goes ahead.
   case $name in unsupported|arch) ;; *)
@@ -108,3 +127,11 @@ run_case arch ''
 run_case old ''
 run_case broken bun-install
 run_case failed-download download
+run_case unsafe-bin bun-install
+run_case unsafe-parent bun-install
+run_case npm-unsafe-target-dir npm-install
+run_case npm-unsafe-target npm-install
+run_case unsafe-tmp ''
+run_case sticky-tmp download,bootstrap,bun-install,version
+# Ubuntu's umask 002 leaves group write for the user's private group: that is not another user.
+if [[ $(id -gn) == "$(id -un)" ]]; then run_case upg-bin bun-install,version; fi

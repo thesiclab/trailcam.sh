@@ -3,8 +3,31 @@ set -euo pipefail
 
 fail() { printf 'Trailcam: %s\n' "$*" >&2; exit 1; }
 
+check_path() {
+  local path=$1 links=${2:-physical} parent info owner group mode bad=0022
+  if [[ $path != / ]]; then
+    parent=${path%/*}
+    check_path "${parent:-/}" "$links"
+  fi
+  info=$(stat -c '%u %g %a' "$path" 2>/dev/null || stat -f '%u %g %Lp' "$path" 2>/dev/null) ||
+    fail "Cannot inspect $path. Check that it exists and is accessible, then run the installer again."
+  read -r owner group mode <<<"$info"
+  [[ $owner == "$EUID" || $owner == 0 ]] ||
+    fail "$path is not owned by you or root; use a path with trusted ownership and run the installer again."
+  # Check symlink ownership here and check the resolved directories separately.
+  if [[ -L $path ]]; then
+    [[ $links == allow ]] || fail "$path is unexpectedly a symlink; check where it points and run the installer again."
+    return
+  fi
+  # A user private group (umask 002 on Ubuntu) holds only you: its write bit is fine.
+  if [[ $group == "$(id -g)" && $(id -gn) == "$(id -un)" ]]; then bad=0002; fi
+  if (( 8#$mode & bad )) && { [[ ! -d $path ]] || (( !(8#$mode & 01000) )); }; then
+    fail "$path is writable by other users; fix its permissions (chmod go-w -- '$path') and run the installer again."
+  fi
+}
+
 main() {
-  local yes=no manager=bun os arch bootstrap=no bin prefix runtime answer item17=no
+  local yes=no manager=bun os arch bootstrap=no bin real_bin prefix runtime answer item17=no launcher
   local -a install_cmd=(bun add -g @thesiclab/trailcam)
   for arg in "$@"; do
     case $arg in
@@ -54,12 +77,16 @@ main() {
   if [[ $bootstrap == yes ]]; then
     # Download completely before executing: https://bun.sh/docs/installation
     (
+      local tmp=${TMPDIR:-/tmp} dir
+      tmp=$(readlink -f -- "$tmp") || fail "Cannot resolve ${TMPDIR:-/tmp}; set TMPDIR to a secure directory and run the installer again."
+      # A private directory can still be replaced through an unsafe parent.
+      check_path "$tmp"
       printf 'Downloading the Bun installer...\n'
-      script=$(mktemp "${TMPDIR:-/tmp}/trailcam-bun.XXXXXXXX")
-      trap 'rm -f -- "$script"' EXIT
-      curl --proto '=https' --proto-redir '=https' -fsSL https://bun.com/install -o "$script"
+      dir=$(mktemp -d "$tmp/trailcam-bun.XXXXXXXX")
+      trap 'rm -rf -- "$dir"' EXIT
+      curl --proto '=https' --proto-redir '=https' -fsSL https://bun.com/install -o "$dir/install.sh"
       printf 'Running the Bun installer...\n'
-      bash "$script" </dev/null
+      bash "$dir/install.sh" </dev/null
     )
     export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH"
     printf 'For future shells, keep %s on PATH.\n' "${BUN_INSTALL:-$HOME/.bun}/bin"
@@ -73,18 +100,27 @@ main() {
     bin=$(bun pm bin -g)
   else
     prefix=$(npm prefix --global); bin=$prefix/bin
-    [[ $bin/trailcam -ef $prefix/lib/node_modules/@thesiclab/trailcam/dist/cli.js ]] ||
-      fail "npm did not link the scoped launcher. Remove any old package with npm uninstall -g trailcam, enable npm bin-links, and try again."
   fi
-  [[ -x $bin/trailcam ]] || fail "The package did not install a launcher at $bin/trailcam."
+  [[ $bin == /* ]] || bin=$PWD/$bin
+  check_path "$bin" allow
+  real_bin=$(readlink -f -- "$bin") ||
+    fail "Cannot resolve $bin; check the global bin directory and run the installer again."
+  if [[ $real_bin != "$bin" ]]; then check_path "$real_bin"; fi
+  launcher=$(readlink -f -- "$real_bin/trailcam") ||
+    fail "Cannot resolve $bin/trailcam; check the installed launcher and run the installer again."
+  check_path "$launcher"
+  [[ -f $launcher && -x $launcher ]] || fail "The package did not install a launcher at $bin/trailcam."
+  if [[ $manager == npm && ! $launcher -ef $prefix/lib/node_modules/@thesiclab/trailcam/dist/cli.js ]]; then
+    fail "npm did not link the scoped launcher. Remove any old package with npm uninstall -g trailcam, enable npm bin-links, and try again."
+  fi
   if [[ $(type -P trailcam || :) != "$bin/trailcam" ]]; then
     printf 'For future shells, put %s first on PATH.\n' "$bin"
   fi
   printf 'Running trailcam --version…\n'
-  "$bin/trailcam" --version
+  "$launcher" --version
   if [[ $item17 == yes ]]; then
     printf 'Trailcam is installed. Preparing Item 17 (no sudo)…\n'
-    "$bin/trailcam" item17 prepare </dev/null
+    "$launcher" item17 prepare </dev/null
   fi
   printf 'Open a new terminal, then run: trailcam setup\n'
 }
