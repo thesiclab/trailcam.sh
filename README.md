@@ -20,7 +20,7 @@ If the installer finds a Trailcam copy from the other package manager, it offers
 
 Item 17 is off by default. On Linux x64 with systemd, pass `--with-item17` to prepare verified files as your user. `--yes` does not authorize root. Run `trailcam item17 install` separately to see the system plan and decide. Direct Bun/npm users can start with the same command. See [Item 17 in Trailcam](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md).
 
-To upgrade, run [`trailcam update`](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/home.md#update): it updates a Bun or an npm global installation with the manager that installed it. To remove just the CLI, use `bun remove -g @thesiclab/trailcam` or `npm uninstall --global @thesiclab/trailcam` with the same manager. This does not remove Bun or Trailcam session data.
+To upgrade, run [`trailcam update`](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/releasing.md): it updates a Bun or an npm global installation with the manager that installed it. To remove just the CLI, use `bun remove -g @thesiclab/trailcam` or `npm uninstall --global @thesiclab/trailcam` with the same manager. This does not remove Bun or Trailcam session data.
 
 If you installed the old `trailcam` package, remove it with the original manager (`bun remove -g trailcam` or `npm uninstall -g trailcam`) before installing the scoped package. Both packages provide the same command. Your Trailcam settings and sessions stay in place.
 
