@@ -14,3 +14,4 @@ jobs:
           persist-credentials: false
       - run: shellcheck public/install tests/install.sh
       - run: bash tests/install.sh
+      - run: node --test tests/worker.test.mjs
