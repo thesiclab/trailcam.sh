@@ -1,6 +1,8 @@
 # trailcam.sh
 
-The install site for [Trailcam](https://github.com/thesiclab/trailcam), The SiC Lab’s terminal coding counterpart. The landing page works without JavaScript. Only `public/` goes to the web. No analytics, external fonts, or build step.
+The install site for [Trailcam](https://github.com/thesiclab/trailcam), The SiC Lab’s terminal coding counterpart. The landing page works without JavaScript. Only `public/` goes to the web. There are no external fonts or build step.
+
+The site counts visits with The SiC Lab’s self-hosted Umami through a same-origin proxy. Analytics use no cookies, make no third-party requests from the visitor’s browser, and honor Do Not Track.
 
 ```sh
 curl -fsSL https://trailcam.sh/install | bash
@@ -26,13 +28,14 @@ If you installed the old `trailcam` package, remove it with the original manager
 
 ## Development
 
-Run from the repository root on Linux (Bash, ShellCheck and util-linux):
+Run from the repository root on Linux (Bash, ShellCheck, util-linux, and Node.js 22 or later):
 
 ```sh
 shellcheck public/install tests/install.sh
 bash tests/install.sh
+node --test tests/worker.test.mjs
 ```
 
-The tests use temporary homes, stub package managers, and a fake download. They never fetch or install software. For the production hostname, launch prerequisites and permissions, see [DEPLOY.md](DEPLOY.md).
+The installer tests use temporary homes, stub package managers, and a fake download. The Worker tests stub Umami requests. Neither test makes outbound requests. For the production hostname, launch prerequisites and permissions, see [DEPLOY.md](DEPLOY.md).
 
 This site and installer are [MIT licensed](LICENSE). Trailcam is an independent fork of [Oh My Pi](https://github.com/can1357/oh-my-pi). Its optional [Essence companion](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/essence.md#licenses) is a separate package, also MIT licensed.
