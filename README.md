@@ -1,6 +1,6 @@
 # trailcam.sh
 
-The install site for [Trailcam](https://github.com/thesiclab/trailcam), The SiC Lab’s terminal coding counterpart. The landing page works without JavaScript. Only `public/` goes to the web. There are no external fonts or build step.
+The product site for [Trailcam](https://github.com/thesiclab/trailcam), The SiC Lab’s terminal coding agent. It covers installation, a first session, and optional companions. The landing page works without JavaScript. Only `public/` goes to the web. There are no external fonts or build step.
 
 The site counts visits with The SiC Lab’s self-hosted Umami through a same-origin proxy. Analytics use no cookies, make no third-party requests from the visitor’s browser, and honor Do Not Track.
 
@@ -8,7 +8,7 @@ The site counts visits with The SiC Lab’s self-hosted Umami through a same-ori
 curl -fsSL https://trailcam.sh/install | bash
 ```
 
-Read [the installer](public/install) before running it. It checks the OS and architecture, says which systems are supported (Ubuntu 24.04+ and Debian 13 on Linux x64; on other systems Trailcam runs but Item 17 will not install), prints a plan, and reads `y` or `n` from the terminal, never from the incoming script. The default is no. When it is done, open a new terminal and run `trailcam setup`. To accept that same plan unattended:
+Read [the installer](public/install) before running it. It checks the OS and architecture, says which systems are supported (Ubuntu 24.04+ and Debian 13 on Linux x64; on other systems Trailcam runs but Item 17 will not install), prints a plan, and reads `y` or `n` from the terminal, never from the incoming script. The default is no. After installation, open a new terminal and run `trailcam` from your project directory. Use `/login` inside Trailcam for a supported provider, or use a configured local model. See the [Trailcam guide](https://thesiclab.ai/guides/trailcam/). To accept that same plan unattended:
 
 ```sh
 curl -fsSL https://trailcam.sh/install | bash -s -- --yes
@@ -24,7 +24,7 @@ Item 17 is off by default. On Linux x64 with systemd, pass `--with-item17` to pr
 
 To upgrade, run [`trailcam update`](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/releasing.md): it updates a Bun or an npm global installation with the manager that installed it. To remove just the CLI, use `bun remove -g @thesiclab/trailcam` or `npm uninstall --global @thesiclab/trailcam` with the same manager. This does not remove Bun or Trailcam session data.
 
-If you installed the old `trailcam` package, remove it with the original manager (`bun remove -g trailcam` or `npm uninstall -g trailcam`) before installing the scoped package. Both packages provide the same command. Your Trailcam settings and sessions stay in place.
+If you installed the old `trailcam` package, follow the [migration instructions](https://github.com/thesiclab/trailcam#release-channels) to check for a published scoped release before removing the old package. Both packages provide the same command. Your Trailcam settings and sessions stay in place.
 
 ## Development
 

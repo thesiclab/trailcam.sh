@@ -3,11 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Install Trailcam, the terminal coding counterpart from The SiC Lab. Explore Item 17 for job credentials and Essence for agent memory."
-    />
-    <title>Trailcam · The SiC Lab</title>
+    <meta name="description" content="Trailcam is a terminal coding agent. Trace code, make edits, and run tests in your checkout while following the work in a split-screen terminal." />
+    <title>Trailcam · A coding agent for your terminal</title>
     <link rel="stylesheet" href="/style.css" />
     <script
       defer
@@ -18,119 +15,185 @@
     ></script>
   </head>
   <body>
-    <main>
-      <header>
-        <p class="label">The SiC Lab / Terminal tools</p>
-        <h1>Trailcam</h1>
-        <p>A terminal coding counterpart that works in your checkout with the model you choose.</p>
-      </header>
-      <nav class="products" aria-label="Products">
-        <a href="#install"><strong>Trailcam</strong><span>Install the terminal coding tool</span></a>
-        <a href="https://item17.thesiclab.ai/"><strong>Item 17</strong><span>Keep service credentials out of enrolled jobs</span></a>
-        <a href="https://essence.mabus.ai/"><strong>Essence</strong><span>Give your agent memory across sessions</span></a>
-      </nav>
-      <section id="install">
-        <h2>Install Trailcam</h2>
-        <pre
-          class="command"
-        ><code>curl -fsSL https://trailcam.sh/install | bash</code></pre>
-        <p>
-          On Linux or macOS (x64 or ARM64), the installer shows what it will do
-          and asks before installing anything. No sudo.
-          <a href="/install">Read the installer</a> or
-          <a href="https://github.com/thesiclab/trailcam/releases">browse Trailcam releases</a>.
-        </p>
-      </section>
-      <section>
-        <h2>Already have Bun?</h2>
-        <p>
-          Choose one package manager. Keep Bun 1.4.4 or newer on your
-          <code>PATH</code> either way.
-        </p>
-        <p>
-          Moving from the unscoped <code>trailcam</code> package?
-          Follow the <a href="https://github.com/thesiclab/trailcam#release-channels">package migration instructions</a>
-          to check for a published scoped release before removing the old package.
-          Your settings and sessions stay in place.
-        </p>
-        <dl>
-          <dt>Bun</dt>
-          <dd><code>bun add -g @thesiclab/trailcam</code></dd>
-          <dt>npm</dt>
-          <dd><code>npm install --global @thesiclab/trailcam</code></dd>
-        </dl>
-        <p>
-          Run <code>trailcam --version</code> to check the installation. In your
-          project directory, run <code>trailcam</code> to start a session.
-        </p>
-      </section>
-      <section>
-        <h2>Optional credential isolation</h2>
-        <p>
-          On configured Item 17 routes, enrolled jobs use short-lived passes.
-          The gate checks the site's grants and the gateway attaches the service
-          credential without giving it to the job. A normal Trailcam install
-          does not configure these routes or move existing credentials.
-        </p>
-        <p>
-          The optional native Item 17 download pinned by Trailcam 1.6.0
-          <a href="https://github.com/thesiclab/trailcam/issues/178">returns 404</a>.
-          Install Trailcam normally without <code>--with-item17</code>; the
-          standard install is unaffected. The
-          <a href="https://github.com/thesiclab/item17/releases/tag/v0.1.0">Item 17 framework 0.1.0 release</a>
-          is separate.
-        </p>
-      </section>
-      <section>
-        <h2>Highlights</h2>
-        <ul>
-          <li><strong>Split screen:</strong> Chat on one side, live tool details on the other.</li>
-          <li><strong>In-app approvals:</strong> With the
-            <a href="https://github.com/thesiclab/trailcam/blob/main/extensions/item17/README.md">Item 17 operator extension</a>
-            configured, Trailcam shows pending requests. The site’s policy decides whether an action needs
-            an open window or a separate approval, and Item 17 verifies the approval outside Trailcam.</li>
-          <li><strong>Guards:</strong> Trailcam includes secret guards and output redaction.
-            The configured Item 17 extension can also block classic GitHub tokens and show the agent an access map.</li>
-          <li><strong>Essence:</strong> Memory across sessions (portrait, landscapes, sketchbook).
-            It’s on by default when the Essence companion is installed.</li>
-          <li><strong>Bridge and inbox:</strong> Talk to the running session from Open WebUI on your phone (<code>/bridge</code>).
-            Screenshots or files from a Telegram inbox land straight in the session (<code>/inbox</code>).</li>
-          <li><strong>Personal Hermes room:</strong> Use <code>/room</code> to pair your personal Hermes agent
-            with Trailcam and address either agent or both.
-            <a href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/room.md">Set up the Hermes room</a>.</li>
-        </ul>
-      </section>
-      <section>
-        <h2>What is Trailcam?</h2>
-        <p>
-          Trailcam is a terminal coding counterpart. Ask it to trace a function,
-          change the code, or run tests in your checkout with the model provider
-          you choose.
-        </p>
-        <p>
-          It’s an independent fork of
-          <a href="https://github.com/can1357/oh-my-pi">Oh My Pi</a>, built on
-          <a href="https://github.com/badlogic/pi-mono">Pi</a> by Mario Zechner.
-          Neither upstream project endorses Trailcam.
-        </p>
-        <p>
-          Trailcam and its Essence adapter are
-          <a href="https://github.com/thesiclab/trailcam/blob/main/LICENSE"
-            >MIT licensed</a
-          >. The optional
-          <a
-            href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/essence.md#licenses"
-            >Essence companion is a separate package, also MIT licensed</a
-          >.
-        </p>
-      </section>
-      <footer>
-        <nav aria-label="Project links">
-          <a href="https://github.com/thesiclab/trailcam">GitHub</a
-          ><a href="https://www.npmjs.com/package/@thesiclab/trailcam">npm</a
-          ><a href="https://thesiclab.ai/">The SiC Lab</a>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="wordmark" href="/" aria-label="Trailcam home"><span class="mark" aria-hidden="true"></span>Trailcam</a>
+        <nav aria-label="On this page">
+          <a href="#start">Start</a>
+          <a href="#workflows">Workflows</a>
+          <a href="#guides">Guides</a>
         </nav>
-      </footer>
+        <nav class="product-links" aria-label="The SiC Lab sites">
+          <a href="https://item17.thesiclab.ai/">Item 17</a>
+          <a href="https://essence.mabus.ai/">Essence</a>
+          <a href="https://thesiclab.ai/">The SiC Lab</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow">Terminal coding agent</p>
+            <h1 id="hero-title">Meet Trailcam.</h1>
+            <p class="intro">Edit and test your checkout with the model you choose.</p>
+            <div id="install" class="install">
+              <div class="install-label">
+                <h2 class="eyebrow">Install</h2>
+                <p>Linux or macOS · No sudo</p>
+              </div>
+              <pre class="command"><code>curl -fsSL https://trailcam.sh<wbr>/install <span class="pipe">| bash</span></code></pre>
+            </div>
+            <div class="hero-links">
+              <a class="button" href="#start">First session <span aria-hidden="true">↓</span></a>
+              <a href="/install">Read the installer</a>
+            </div>
+          </div>
+
+          <figure class="example">
+            <figcaption><span class="example-label">Example</span><span>Fix a CSV import bug</span></figcaption>
+            <div class="terminal">
+              <div class="terminal-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>trailcam · inventory</span></div>
+              <div class="panes">
+                <div class="pane">
+                  <h2>Conversation</h2>
+                  <p><strong class="speaker">You</strong> Reject blank CSV quantities.</p>
+                  <p><strong class="speaker">Trailcam</strong> <code>Number("") // 0</code></p>
+                </div>
+                <div class="pane">
+                  <h2>Tool activity</h2>
+                  <dl class="activity">
+                    <div><dt>Edit</dt><dd><code>csv.ts</code></dd></div>
+                    <div><dt>Add</dt><dd><code>csv.test.ts</code></dd></div>
+                    <div><dt>Run</dt><dd><code>bun test</code></dd></div>
+                  </dl>
+                  <p class="result"><span aria-hidden="true">✓</span> 6 passed</p>
+                </div>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section wrap" id="start" aria-labelledby="start-title">
+        <p class="eyebrow">01 / First session</p>
+        <h2 id="start-title">From install to first change</h2>
+        <p class="section-intro">On Linux or macOS (x64 or ARM64), the installer prints its plan and asks before installing. Run it as your normal user, then open a fresh terminal.</p>
+        <ol class="steps" role="list">
+          <li>
+            <h3>Open your project</h3>
+            <pre class="command"><code>trailcam</code></pre>
+            <p>Run this from your project directory. Use <code>trailcam --version</code> in your shell to check the installation.</p>
+          </li>
+          <li>
+            <h3>Choose a model</h3>
+            <p>In Trailcam, use <code>/login</code> for a supported provider, or use a <a href="https://github.com/thesiclab/trailcam/blob/main/docs/providers.md">configured local model</a> such as Ollama.</p>
+            <p>Start with one small task: “Reject blank CSV quantities and add a regression test.”</p>
+          </li>
+          <li>
+            <h3>Review the result</h3>
+            <pre class="command"><code>git status --short
+git diff HEAD</code></pre>
+            <p>In a shell, use status to spot new and staged files. The diff shows staged and unstaged changes to tracked files. Open untracked files separately; the diff won’t show them.</p>
+          </li>
+        </ol>
+        <details class="disclosure">
+          <summary>Install with Bun or npm instead</summary>
+          <p>Choose one package manager. Both require Bun 1.4.4 or newer on <code>PATH</code>. The web installer can install Bun for your user if it’s missing.</p>
+          <pre class="command"><code>bun add -g @thesiclab/trailcam</code></pre>
+          <pre class="command"><code>npm install --global @thesiclab/trailcam</code></pre>
+          <p>Use a user-writable npm global prefix. Coming from the unscoped <code>trailcam</code> package? Follow the <a href="https://github.com/thesiclab/trailcam#release-channels">migration instructions</a> to check for a published scoped release before removing the old package. Your settings and sessions stay in place.</p>
+        </details>
+      </section>
+
+      <section class="band" id="workflows" aria-labelledby="workflows-title">
+        <div class="section wrap">
+          <p class="eyebrow">02 / Everyday workflows</p>
+          <h2 id="workflows-title">What to ask Trailcam</h2>
+          <p class="section-intro">Give it the file, symptom, or behavior you care about. On a wide terminal, the split screen keeps the chat beside live tool details.</p>
+          <div class="columns">
+            <article class="workflow">
+              <h3>Trace an unfamiliar path</h3>
+              <p>“Where is a CSV row validated? Show me the callers and where an invalid row is rejected. Don’t edit files.”</p>
+            </article>
+            <article class="workflow">
+              <h3>Make a targeted fix</h3>
+              <p>“Reject blank quantities before conversion, add one regression test, and leave unrelated parsing alone.”</p>
+            </article>
+            <article class="workflow">
+              <h3>Run the relevant checks</h3>
+              <p>“Run the importer tests. Tell me what passed and explain any failures before changing anything else.”</p>
+            </article>
+          </div>
+          <div class="workflow-notes">
+            <p><strong>Keep a session within reach.</strong> With Open WebUI set up, <code>/bridge</code> lets you talk to the running session from your phone. With a Telegram inbox configured, <code>/inbox</code> brings screenshots or files into the session.</p>
+            <p><strong>Keep secrets out of view.</strong> Trailcam includes secret guards and output redaction. Credential isolation for enrolled jobs is a separate, optional Item 17 setup.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="companions" aria-labelledby="companions-title">
+        <p class="eyebrow">03 / Optional tools</p>
+        <h2 id="companions-title">Companions for your setup</h2>
+        <p class="section-intro">You don’t need any of these to run a coding session.</p>
+        <div class="columns companions">
+          <article>
+            <p class="eyebrow">Collaboration</p>
+            <h3>Hermes room</h3>
+            <p>Pair Trailcam with your own Hermes agent. Once configured, use <code>/room</code> to address either agent or both. Hermes isn’t included with Trailcam.</p>
+            <p><a href="https://thesiclab.ai/guides/hermes/">Read the Hermes guide</a> · <a href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/room.md">Set up the room</a></p>
+          </article>
+          <article>
+            <p class="eyebrow">Memory</p>
+            <h3>Essence</h3>
+            <p>A portrait, landscapes, and a sketchbook carry memory across sessions. Memory is on by default when the separate Essence companion is installed.</p>
+            <p><a href="https://essence.mabus.ai/">Explore Essence</a> · <a href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/essence.md">Setup in Trailcam</a></p>
+          </article>
+          <article>
+            <p class="eyebrow">Credential isolation</p>
+            <h3>Item 17</h3>
+            <p>On configured routes, enrolled jobs use short-lived passes. The gate checks grants and the gateway attaches credentials without sharing them with the job. Trailcam’s standard install doesn’t set up routes or move credentials.</p>
+            <p><a href="https://item17.thesiclab.ai/">Explore Item 17</a> · <a href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md">Trailcam integration</a></p>
+          </article>
+        </div>
+        <p class="availability"><strong>Item 17 availability:</strong> The optional native download pinned by Trailcam 1.6.0 <a href="https://github.com/thesiclab/trailcam/issues/178">returns 404</a>. Install Trailcam without <code>--with-item17</code>; the standard install is unaffected. The <a href="https://github.com/thesiclab/item17/releases/tag/v0.1.0">Item 17 framework 0.1.0 release</a> is separate.</p>
+        <details class="disclosure">
+          <summary>Item 17 system setup and approvals</summary>
+          <p>The native component is off by default. Its system setup targets Linux x64 with systemd (Ubuntu 24.04+ or Debian 13). The optional installer flag <code>--with-item17</code> only prepares files as your user; <code>trailcam item17 install</code> is a separate system step with its own plan. <code>--yes</code> on the web installer doesn’t authorize root.</p>
+          <p>The configured <a href="https://github.com/thesiclab/trailcam/blob/main/extensions/item17/README.md">Item 17 operator extension</a> can show pending requests, block classic GitHub tokens, and show the agent an access map. Site policy decides whether a request needs an open window or a separate approval, which Item 17 verifies outside Trailcam.</p>
+        </details>
+      </section>
+
+      <section class="band" id="guides" aria-labelledby="guides-title">
+        <div class="section wrap resource-grid">
+          <div>
+            <p class="eyebrow">04 / Resources</p>
+            <h2 id="guides-title">Guides, releases &amp; source</h2>
+            <p class="section-intro">Start with the stable release. Release candidates and nightlies are GitHub prereleases, not npm releases. Nightlies can include upstream changes that haven’t been reviewed.</p>
+          </div>
+          <ul class="resource-list">
+            <li><a href="https://thesiclab.ai/guides/trailcam/">Trailcam guide</a><span>Install and take your first steps</span></li>
+            <li><a href="https://thesiclab.ai/guides/hermes/">Hermes guide</a><span>Use your own Hermes agent</span></li>
+            <li><a href="https://github.com/thesiclab/trailcam/releases">Release notes and downloads</a><span><a href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/releasing.md">Update and release guide</a></span></li>
+            <li><a href="https://github.com/thesiclab/trailcam">Trailcam source on GitHub</a><span><a href="https://www.npmjs.com/package/@thesiclab/trailcam">Package on npm</a> · <a href="https://github.com/thesiclab/trailcam/tree/main/docs/trailcam">Project docs</a></span></li>
+          </ul>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap resource-grid">
+        <div>
+          <p class="wordmark"><span class="mark" aria-hidden="true"></span>Trailcam</p>
+          <p>A terminal tool from <a href="https://thesiclab.ai/">The SiC Lab</a>, alongside <a href="https://essence.mabus.ai/">Essence</a> and <a href="https://item17.thesiclab.ai/">Item 17</a>.</p>
+        </div>
+        <div class="fine-print">
+          <p>Trailcam is an independent fork of <a href="https://github.com/can1357/oh-my-pi">Oh My Pi</a>, built on <a href="https://github.com/badlogic/pi-mono">Pi</a> by Mario Zechner. Neither upstream project endorses Trailcam. Trailcam and its Essence adapter are <a href="https://github.com/thesiclab/trailcam/blob/main/LICENSE">MIT licensed</a>; the <a href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/essence.md#licenses">separate Essence companion</a> is also MIT licensed.</p>
+          <p>This site counts visits using The SiC Lab’s self-hosted Umami through a same-origin proxy. It uses no analytics cookies, makes no third-party analytics requests from your browser, and honors Do Not Track.</p>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>
