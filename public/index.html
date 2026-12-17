@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Install Trailcam, the terminal coding counterpart from The SiC Lab."
+      content="Install Trailcam, the terminal coding counterpart from The SiC Lab. Explore Item 17 for job credentials and Essence for agent memory."
     />
-    <title>Install Trailcam · The SiC Lab</title>
+    <title>Trailcam · The SiC Lab</title>
     <link rel="stylesheet" href="/style.css" />
     <script
       defer
@@ -21,16 +21,26 @@
     <main>
       <header>
         <p class="label">The SiC Lab / Terminal tools</p>
-        <h1>Install Trailcam</h1>
+        <h1>Trailcam</h1>
+        <p>A terminal coding counterpart that works in your checkout with the model you choose.</p>
       </header>
-      <pre
-        class="command"
-      ><code>curl -fsSL https://trailcam.sh/install | bash</code></pre>
-      <p>
-        On Linux or macOS (x64 or ARM64), the installer shows what it will do
-        and asks before installing anything. No sudo.
-        <a href="/install">Read the installer</a>.
-      </p>
+      <nav class="products" aria-label="Products">
+        <a href="#install"><strong>Trailcam</strong><span>Install the terminal coding tool</span></a>
+        <a href="https://item17.thesiclab.ai/"><strong>Item 17</strong><span>Keep service credentials out of enrolled jobs</span></a>
+        <a href="https://essence.mabus.ai/"><strong>Essence</strong><span>Give your agent memory across sessions</span></a>
+      </nav>
+      <section id="install">
+        <h2>Install Trailcam</h2>
+        <pre
+          class="command"
+        ><code>curl -fsSL https://trailcam.sh/install | bash</code></pre>
+        <p>
+          On Linux or macOS (x64 or ARM64), the installer shows what it will do
+          and asks before installing anything. No sudo.
+          <a href="/install">Read the installer</a> or
+          <a href="https://github.com/thesiclab/trailcam/releases">browse Trailcam releases</a>.
+        </p>
+      </section>
       <section>
         <h2>Already have Bun?</h2>
         <p>
@@ -38,8 +48,10 @@
           <code>PATH</code> either way.
         </p>
         <p>
-          Moving from the old package? First run <code>bun remove -g trailcam</code>
-          or <code>npm uninstall -g trailcam</code> with the manager you used to install it.
+          Moving from the unscoped <code>trailcam</code> package?
+          Follow the <a href="https://github.com/thesiclab/trailcam#release-channels">package migration instructions</a>
+          to check for a published scoped release before removing the old package.
+          Your settings and sessions stay in place.
         </p>
         <dl>
           <dt>Bun</dt>
@@ -55,32 +67,37 @@
       <section>
         <h2>Optional credential isolation</h2>
         <p>
-          Item 17 keeps service credentials out of jobs. It is off by default.
-          On supported Linux x64 systems, append
-          <code>-s -- --with-item17</code> after <code>bash</code> to prepare
-          its files without sudo. Run
-          <code>trailcam item17 install</code> separately to review the system
-          changes.
-          <a
-            href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md"
-            >Installation and first service</a
-          >.
+          On configured Item 17 routes, enrolled jobs use short-lived passes.
+          The gate checks the site's grants and the gateway attaches the service
+          credential without giving it to the job. A normal Trailcam install
+          does not configure these routes or move existing credentials.
+        </p>
+        <p>
+          The optional native Item 17 download pinned by Trailcam 1.6.0
+          <a href="https://github.com/thesiclab/trailcam/issues/178">returns 404</a>.
+          Install Trailcam normally without <code>--with-item17</code>; the
+          standard install is unaffected. The
+          <a href="https://github.com/thesiclab/item17/releases/tag/v0.1.0">Item 17 framework 0.1.0 release</a>
+          is separate.
         </p>
       </section>
       <section>
         <h2>Highlights</h2>
         <ul>
           <li><strong>Split screen:</strong> Chat on one side, live tool details on the other.</li>
-          <li><strong>In-app approvals:</strong> Handle Item 17 approvals right inside Trailcam.
-            A risky action waits for one tap: a YubiKey touch, a phone approval, or an open approval window.</li>
-          <li><strong>Item 17:</strong> The agent never holds a key. A mint issues short-lived passes.
-            A gate checks every request against the site’s grants, and <code>agentgateway</code> attaches the real credential.</li>
-          <li><strong>Built-in guards:</strong> Secret guard, output redaction, and a block on classic GitHub tokens.
-            The access map lets the agent know and say what it can and can’t do now. It records access as it changes.</li>
+          <li><strong>In-app approvals:</strong> With the
+            <a href="https://github.com/thesiclab/trailcam/blob/main/extensions/item17/README.md">Item 17 operator extension</a>
+            configured, Trailcam shows pending requests. The site’s policy decides whether an action needs
+            an open window or a separate approval, and Item 17 verifies the approval outside Trailcam.</li>
+          <li><strong>Guards:</strong> Trailcam includes secret guards and output redaction.
+            The configured Item 17 extension can also block classic GitHub tokens and show the agent an access map.</li>
           <li><strong>Essence:</strong> Memory across sessions (portrait, landscapes, sketchbook).
             It’s on by default when the Essence companion is installed.</li>
           <li><strong>Bridge and inbox:</strong> Talk to the running session from Open WebUI on your phone (<code>/bridge</code>).
             Screenshots or files from a Telegram inbox land straight in the session (<code>/inbox</code>).</li>
+          <li><strong>Personal Hermes room:</strong> Use <code>/room</code> to pair your personal Hermes agent
+            with Trailcam and address either agent or both.
+            <a href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/room.md">Set up the Hermes room</a>.</li>
         </ul>
       </section>
       <section>
@@ -111,7 +128,7 @@
         <nav aria-label="Project links">
           <a href="https://github.com/thesiclab/trailcam">GitHub</a
           ><a href="https://www.npmjs.com/package/@thesiclab/trailcam">npm</a
-          ><a href="https://thesiclab.ai">The SiC Lab</a>
+          ><a href="https://thesiclab.ai/">The SiC Lab</a>
         </nav>
       </footer>
     </main>
