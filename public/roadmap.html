@@ -6,6 +6,7 @@
     <meta name="description" content="What shipped, what’s in progress, and what’s planned for Trailcam and Item 17." />
     <title>Roadmap · Trailcam</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script
       defer
       src="/u/m.js"
@@ -18,22 +19,20 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="wordmark" href="/" aria-label="Trailcam home"><span class="mark" aria-hidden="true"></span>Trailcam</a>
+        <div class="masthead">
+          <a class="lab-lockup" href="https://thesiclab.ai/" aria-label="The SiC Lab"></a>
+          <a class="wordmark" href="/" aria-label="Trailcam home">Trailcam</a>
+        </div>
         <nav aria-label="Main">
           <a href="/#start">Start</a>
           <a href="/#workflows">Workflows</a>
           <a href="/#guides">Guides</a>
           <a href="/roadmap" aria-current="page">Roadmap</a>
         </nav>
-        <nav class="product-links" aria-label="The SiC Lab sites">
-          <a href="https://item17.thesiclab.ai/">Item 17</a>
-          <a href="https://essence.mabus.ai/">Essence</a>
-          <a href="https://thesiclab.ai/">The SiC Lab</a>
-        </nav>
       </div>
     </header>
 
-    <main id="main" tabindex="-1">
+    <main id="main" class="roadmap" tabindex="-1">
       <div class="section wrap">
         <p class="eyebrow">Trailcam / Development</p>
         <h1>Roadmap</h1>
@@ -41,7 +40,7 @@
       </div>
       <section class="band" aria-labelledby="shipped">
         <div class="section wrap resource-grid">
-          <h2 id="shipped">Shipped</h2>
+          <h2 id="shipped"><span class="cell-number" aria-hidden="true">01</span>Shipped</h2>
           <ul class="resource-list" role="list">
             <li><span><a href="https://github.com/thesiclab/trailcam/releases/tag/v2.0.0">Trailcam 2.0.0</a> adds Item 17 <a href="https://github.com/thesiclab/trailcam/issues/197">door</a>, job, and wallet commands.</span></li>
             <li><span><a href="https://github.com/thesiclab/item17/releases/tag/v0.2.0">Item 17 v0.2.0</a> ships the access mechanism only. No service doors, jobs, or credentials are installed by default. The <a href="https://github.com/thesiclab/item17/issues/170">wallet</a> is an optional add-on.</span></li>
@@ -49,7 +48,7 @@
         </div>
       </section>
       <section class="section wrap resource-grid" aria-labelledby="next">
-        <div><h2 id="next">Next: Item 17 v0.2.1</h2><p class="section-intro">In progress.</p></div>
+        <div><h2 id="next"><span class="cell-number" aria-hidden="true">02</span>Next: Item 17 v0.2.1</h2><p class="section-intro">In progress.</p></div>
         <ul class="resource-list" role="list">
           <li><span>Fix <a href="https://github.com/thesiclab/item17/issues/212">door add</a> and <a href="https://github.com/thesiclab/item17/issues/213">uninstall</a> failures found while testing Linux distributions in virtual machines.</span></li>
           <li><span><a href="https://github.com/thesiclab/item17/issues/215">Fix Fedora support and clarify the install requirements.</a></span></li>
@@ -58,7 +57,7 @@
       </section>
       <section class="band" aria-labelledby="planned">
         <div class="section wrap resource-grid">
-          <h2 id="planned">Planned for Trailcam 2.1.0</h2>
+          <h2 id="planned"><span class="cell-number" aria-hidden="true">03</span>Planned for Trailcam 2.1.0</h2>
           <ul class="resource-list" role="list">
             <li><span>Add a door-writing skill in Trailcam.</span></li>
             <li><span>Add a share-a-door command.</span></li>
@@ -71,7 +70,7 @@
         </div>
       </section>
       <section class="section wrap resource-grid" aria-labelledby="later">
-        <h2 id="later">2027</h2>
+        <h2 id="later"><span class="cell-number" aria-hidden="true">04</span>2027</h2>
         <ul class="resource-list" role="list">
           <li><span>ARM64 support for Item 17.</span></li>
           <li><span>Item 17 on macOS through a small Linux virtual machine.</span></li>
@@ -81,9 +80,16 @@
     </main>
 
     <footer class="site-footer">
-      <div class="wrap resource-grid">
-        <div>
-          <p class="wordmark"><span class="mark" aria-hidden="true"></span>Trailcam</p>
+      <div class="wrap key">
+        <h2 class="key-title">Key</h2>
+        <div class="key-content">
+          <p>By The SiC Lab (Dan Pittman &amp; Mabus)</p>
+          <nav aria-label="The SiC Lab sites">
+            <a href="https://item17.thesiclab.ai/">Item 17</a>
+            <a href="https://trailcam.sh/">Trailcam</a>
+            <a href="https://essence.mabus.ai/">Essence</a>
+            <a href="https://thesiclab.ai/">The SiC Lab</a>
+          </nav>
           <p>A terminal tool from <a href="https://thesiclab.ai/">The SiC Lab</a>, alongside <a href="https://essence.mabus.ai/">Essence</a> and <a href="https://item17.thesiclab.ai/">Item 17</a>.</p>
           <p><a href="/">Trailcam home</a></p>
         </div>
