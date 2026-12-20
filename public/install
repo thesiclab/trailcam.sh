@@ -27,7 +27,7 @@ check_path() {
 }
 
 main() {
-  local yes=no manager=bun os arch bootstrap=no bin real_bin prefix runtime answer item17=no launcher
+  local yes=no manager=bun os arch bootstrap=no bin real_bin prefix runtime answer launcher
   local -a install_cmd=(bun add -g @thesiclab/trailcam)
   local other_copy='' remove_hint
   local -a remove_cmd
@@ -35,8 +35,7 @@ main() {
     case $arg in
       --yes) yes=yes ;;
       --npm) manager=npm; install_cmd=(npm install --global @thesiclab/trailcam) ;;
-      --with-item17) item17=yes ;;
-      --help|-h) printf 'Usage: bash install [--npm] [--yes] [--with-item17]\n  --with-item17  Prepare verified Item 17 files for a separate system install (no sudo).\n'; return ;;
+      --help|-h) printf 'Usage: bash install [--npm] [--yes]\n  --yes  Install Trailcam without prompting; Item 17 is not installed unattended.\n'; return ;;
       *) fail "Unknown argument: $arg (use --help)" ;;
     esac
   done
@@ -81,8 +80,8 @@ main() {
   if [[ -n $other_copy ]]; then
     printf '  Then offer to remove the other copy at %s (%s), so only one Trailcam remains.\n' "$other_copy" "$remove_hint"
   fi
-  if [[ $item17 == yes ]]; then
-    printf '  Prepare the optional Item 17 credential pipe as your user. No system services will be installed.\n'
+  if [[ $yes == no && $os == Linux ]]; then
+    printf '  Then offer optional Item 17 setup on Linux with systemd. It asks separately before any host changes.\n'
   fi
   if [[ $yes == no ]]; then
     { exec 3<>/dev/tty; } 2>/dev/null || fail 'No terminal for confirmation. Use --yes to accept the printed plan.'
@@ -155,9 +154,11 @@ main() {
   fi
   printf 'Running trailcam --version…\n'
   "$launcher" --version
-  if [[ $item17 == yes ]]; then
-    printf 'Trailcam is installed. Preparing Item 17 (no sudo)…\n'
-    "$launcher" item17 prepare </dev/null
+  if [[ $yes == no && $os == Linux ]]; then
+    # The installer itself may still be reading the script from a pipe.
+    if ! "$launcher" item17 offer </dev/tty >/dev/tty; then
+      printf 'Trailcam is installed. Item 17 setup did not finish; retry with: trailcam item17 install\n' >&2
+    fi
   fi
   printf 'Open a new terminal, then run: trailcam setup\n'
 }

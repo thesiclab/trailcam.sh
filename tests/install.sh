@@ -38,7 +38,11 @@ esac
 FAKE
 cat >"$root/cli" <<'FAKE'
 #!/bin/bash
-if [[ $* == 'item17 prepare' ]]; then echo prepare >>"$LOG"; exit "${FAIL_PREPARE:-0}"; fi
+if [[ $* == 'item17 offer' ]]; then
+  [[ -t 0 && -t 1 ]] || exit 89
+  echo offer >>"$LOG"
+  exit "${FAIL_OFFER:-0}"
+fi
 [[ $1 == --version ]] && command -v bun >/dev/null || exit 89
 echo version >>"$LOG"; echo 'Trailcam test version'
 FAKE
@@ -71,7 +75,7 @@ run_case() (
   : >"$LOG"
   for cmd in bash unzip rm mktemp stat readlink id; do ln -s "$(type -P "$cmd")" "$tools/$cmd"; done
   for cmd in curl uname npm; do ln -s "$FIX/$cmd" "$tools/$cmd"; done
-  case $name in present|npm*|other-npm-*|broken|old|item17|item17-refused|unsafe-bin|unsafe-parent|upg-bin) ln -s "$FIX/bun" "$tools/bun" ;; esac
+  case $name in present|npm*|other-npm-*|broken|old|item17-failed|unsafe-bin|unsafe-parent|upg-bin) ln -s "$FIX/bun" "$tools/bun" ;; esac
   local -a args=(--yes)
   case $name in
     other-npm-*)
@@ -100,15 +104,15 @@ run_case() (
     unsafe-tmp) unsafe=$TMPDIR ;;
     upg-bin) chmod 0775 "$GLOBAL_BIN" ;;
     sticky-tmp) chmod 1777 "$TMPDIR" ;;
-    item17|item17-root) args+=(--with-item17) ;; item17-refused) args+=(--with-item17); export FAIL_PREPARE=1 ;;
+    item17-failed) export FAIL_OFFER=1 ;;
     other-npm-failed) export FAIL_REMOVE=1 ;;
     broken) export FAIL_ADD=1 ;; failed-download) export FAIL_FETCH=22 ;; old) export OLD_BUN=1 ;;
   esac
   if [[ -n $unsafe ]]; then chmod 0777 "$unsafe"; fi
   case $name in
-    decline|confirm|other-npm-kept)
+    decline|confirm|other-npm-kept|item17-failed)
       local -a replies=(n)
-      case $name in confirm) replies=(y) ;; other-npm-kept) replies=(y n) ;; esac
+      case $name in confirm|item17-failed) replies=(y) ;; other-npm-kept) replies=(y n) ;; esac
       # Installer text comes from stdin, but only the PTY can answer the question.
       # shellcheck disable=SC2016 # The PTY's shell expands INSTALLER.
       printf '%s\n' "${replies[@]}" | env PATH="$path" SHELL=/bin/bash /usr/bin/script -qec 'bash -s <"$INSTALLER"' /dev/null >"$out" 2>&1 || status=$? ;;
@@ -117,11 +121,14 @@ run_case() (
   esac
   local actual; actual=$(paste -sd, "$LOG")
   [[ $actual == "$expected" ]] || { cat "$out" >&2; printf 'FAIL %s: %s, expected %s\n' "$name" "$actual" "$expected" >&2; exit 1; }
-  if [[ $expected == *version || ( $name == item17 && $expected == *,prepare ) ]]; then
+  if [[ $expected == *version || $expected == *,offer ]]; then
     if [[ $status != 0 ]] || ! grep -Fq 'Trailcam test version' "$out"; then cat "$out" >&2; exit 1; fi
     [[ $(tail -n 1 "$out" | tr -d '\r') == 'Open a new terminal, then run: trailcam setup' ]] || { cat "$out" >&2; printf 'FAIL %s: no next step\n' "$name" >&2; exit 1; }
   else
     [[ $status != 0 ]] || { printf 'FAIL %s: expected failure\n' "$name" >&2; exit 1; }
+  fi
+  if [[ $name == item17-failed ]] && ! grep -Fq 'Item 17 setup did not finish; retry with: trailcam item17 install' "$out"; then
+    cat "$out" >&2; printf 'FAIL %s: no retry instructions\n' "$name" >&2; exit 1
   fi
   if [[ -n $unsafe ]] && ! grep -Fq "Trailcam: $unsafe is writable by other users; fix its permissions" "$out"; then
     cat "$out" >&2; printf 'FAIL %s: no permission diagnostic for %s\n' "$name" "$unsafe" >&2; exit 1
@@ -173,21 +180,19 @@ run_case() (
 )
 if [[ $EUID == 0 ]]; then
   run_case present ''
-  run_case item17-root ''
   exit 0
 fi
 run_case present bun-install,version
-run_case item17 bun-install,version,prepare
-run_case item17-refused bun-install,version,prepare
+run_case item17-failed bun-install,version,offer
 run_case npm npm-install,version
 run_case npm-stale npm-install
 run_case other-npm-removed bun-install,npm-remove,version
-run_case other-npm-kept bun-install,version
+run_case other-npm-kept bun-install,version,offer
 run_case other-npm-failed bun-install,npm-remove,version
 run_case npm-other-bun npm-install,bun-remove,version
 run_case bootstrap-npm download,bootstrap,npm-install,version
 run_case bootstrap download,bootstrap,bun-install,version
-run_case confirm download,bootstrap,bun-install,version
+run_case confirm download,bootstrap,bun-install,version,offer
 run_case decline ''
 run_case unattended ''
 run_case unsupported ''

@@ -158,10 +158,9 @@ git diff HEAD</code></pre>
             <p><a href="https://item17.thesiclab.ai/">Explore Item 17</a> · <a href="https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md">Trailcam integration</a></p>
           </article>
         </div>
-        <p class="availability"><strong>Item 17 availability:</strong> The optional native download pinned by Trailcam 1.6.0 <a href="https://github.com/thesiclab/trailcam/issues/178">returns 404</a>. Install Trailcam without <code>--with-item17</code>; the standard install is unaffected. The <a href="https://github.com/thesiclab/item17/releases/tag/v0.1.0">Item 17 framework 0.1.0 release</a> is separate.</p>
         <details class="disclosure">
           <summary>Item 17 system setup and approvals</summary>
-          <p>The native component is off by default. Its system setup targets Linux x64 with systemd (Ubuntu 24.04+ or Debian 13). The optional installer flag <code>--with-item17</code> only prepares files as your user; <code>trailcam item17 install</code> is a separate system step with its own plan. <code>--yes</code> on the web installer doesn’t authorize root.</p>
+          <p>Item 17 is optional and runs on Linux with systemd. Trailcam offers it during interactive installation or first setup. If Item 17 is already installed, Trailcam only connects its client. Otherwise, Item 17 shows its plan, scans for keys after installation, and offers to move them. <code>--yes</code> does not authorize those changes. To install later, run <code>trailcam item17 install</code>.</p>
           <p>The configured <a href="https://github.com/thesiclab/trailcam/blob/main/extensions/item17/README.md">Item 17 operator extension</a> can show pending requests, block classic GitHub tokens, and show the agent an access map. Site policy decides whether a request needs an open window or a separate approval, which Item 17 verifies outside Trailcam.</p>
         </details>
       </section>

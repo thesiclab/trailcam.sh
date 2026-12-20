@@ -20,7 +20,7 @@ Default: `bun add -g @thesiclab/trailcam`. For npm, pass `--npm` to the installe
 
 If the installer finds a Trailcam copy from the other package manager, it offers to remove it after checking the new launcher. With `--yes`, it removes the other copy without asking.
 
-Item 17 is off by default. On Linux x64 with systemd, pass `--with-item17` to prepare verified files as your user. `--yes` does not authorize root. Run `trailcam item17 install` separately to see the system plan and decide. Direct Bun/npm users can start with the same command. See [Item 17 in Trailcam](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md).
+On Linux with systemd, the interactive installer offers optional Item 17 setup. Direct Bun/npm installs offer it at first interactive setup. `--yes` does not authorize Item 17 setup or root changes. To install later, run `trailcam item17 install`. See [Item 17 in Trailcam](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md).
 
 To upgrade, run [`trailcam update`](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/releasing.md): it updates a Bun or an npm global installation with the manager that installed it. To remove just the CLI, use `bun remove -g @thesiclab/trailcam` or `npm uninstall --global @thesiclab/trailcam` with the same manager. This does not remove Bun or Trailcam session data.
 
