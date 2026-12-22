@@ -20,7 +20,7 @@ Default: `bun add -g @thesiclab/trailcam`. For npm, pass `--npm` to the installe
 
 If the installer finds a Trailcam copy from the other package manager, it offers to remove it after checking the new launcher. With `--yes`, it removes the other copy without asking.
 
-On Linux with systemd, the interactive installer offers optional Item 17 setup. Direct Bun/npm installs offer it at first interactive setup. `--yes` does not authorize Item 17 setup or root changes. To install later, run `trailcam item17 install`. See [Item 17 in Trailcam](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md).
+On x86-64 Linux with systemd, the interactive installer offers optional Item 17 setup. Direct Bun/npm installs offer it at first interactive setup. `--yes` does not authorize Item 17 setup or root changes. To install later, run `trailcam item17 install`. See [Item 17 in Trailcam](https://github.com/thesiclab/trailcam/blob/main/docs/trailcam/item17.md).
 
 Trailcam verifies the [Item 17 v0.3.0 bootstrap](https://github.com/thesiclab/item17/releases/download/v0.3.0/install-item17.sh) against SHA-256 `769784c6d4fdaa90d025fbdb216a3ff8567719039b8dea4e4d0a69258b3c9d26` before running it. The website installer delegates this step to Trailcam; it does not download or run a separate copy.
 

@@ -96,7 +96,7 @@ run_case() (
   case $name in
     npm-stale) args+=(--npm); export STALE_LINK=1 ;;
     npm|npm-other-bun|bootstrap-npm) args+=(--npm) ;;
-    unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;;
+    unsupported) export OS=Plan9 ;; arch) export ARCH=s390x ;; confirm-arm) export ARCH=aarch64 ;;
     npm-unsafe-target-dir) args+=(--npm); mkdir -p "$target_dir"; unsafe=$target_dir ;;
     npm-unsafe-target) args+=(--npm); mkdir -p "$target_dir"; unsafe=$target_dir/cli.js; : >"$unsafe" ;;
     unsafe-bin) unsafe=$GLOBAL_BIN ;;
@@ -110,9 +110,9 @@ run_case() (
   esac
   if [[ -n $unsafe ]]; then chmod 0777 "$unsafe"; fi
   case $name in
-    decline|confirm|other-npm-kept|item17-failed)
+    decline|confirm|confirm-arm|other-npm-kept|item17-failed)
       local -a replies=(n)
-      case $name in confirm|item17-failed) replies=(y) ;; other-npm-kept) replies=(y n) ;; esac
+      case $name in confirm|confirm-arm|item17-failed) replies=(y) ;; other-npm-kept) replies=(y n) ;; esac
       # Installer text comes from stdin, but only the PTY can answer the question.
       # shellcheck disable=SC2016 # The PTY's shell expands INSTALLER.
       printf '%s\n' "${replies[@]}" | env PATH="$path" SHELL=/bin/bash /usr/bin/script -qec 'bash -s <"$INSTALLER"' /dev/null >"$out" 2>&1 || status=$? ;;
@@ -193,6 +193,8 @@ run_case npm-other-bun npm-install,bun-remove,version
 run_case bootstrap-npm download,bootstrap,npm-install,version
 run_case bootstrap download,bootstrap,bun-install,version
 run_case confirm download,bootstrap,bun-install,version,offer
+# Item 17 installs only on x86-64; other Linux machines get no offer.
+run_case confirm-arm download,bootstrap,bun-install,version
 run_case decline ''
 run_case unattended ''
 run_case unsupported ''
