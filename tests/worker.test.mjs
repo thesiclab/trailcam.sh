@@ -90,3 +90,10 @@ test("/install resolves to the unmodified static asset without running the Worke
   assert.match(installRule ?? "", /^\s+Content-Type: text\/plain; charset=UTF-8\r?$/mi);
   assert.match(installRule ?? "", /^\s+Cache-Control: no-cache\r?$/mi);
 });
+
+test("/.well-known/security.txt is published as UTF-8 plain text", async () => {
+  const root = new URL("../public/", import.meta.url);
+  assert.match(await readFile(new URL(".well-known/security.txt", root), "utf8"), /^Contact: mailto:/m);
+  const headers = await readFile(new URL("_headers", root), "utf8");
+  assert.match(headers, /^\/\.well-known\/security\.txt\r?\n\s+Content-Type: text\/plain; charset=utf-8\r?$/m);
+});
