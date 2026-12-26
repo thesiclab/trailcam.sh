@@ -4,6 +4,8 @@ set -euo pipefail
 export INSTALLER
 INSTALLER=$(cd "$(dirname "$0")/.." && pwd)/public/install
 root=$(mktemp -d); trap 'rm -rf -- "$root"' EXIT
+# shellcheck disable=SC1112 # The approved text uses typographic quotes.
+notice='Beta software. Bugs or unexpected behavior may interrupt work or cause data loss. Test in an isolated environment, keep backups, and don’t rely on it for critical workloads. Provided “as is” under the included open-source license. This notice does not change your license rights or rights that cannot be waived by law. License: https://github.com/thesiclab/trailcam/blob/main/LICENSE Full notice: https://github.com/thesiclab/trailcam#beta-software '
 cat >"$root/bun" <<'FAKE'
 #!/bin/bash
 set -eu
@@ -73,7 +75,7 @@ run_case() (
   local other_copy='' remove_hint path=$tools
   mkdir -p "$tools" "$GLOBAL_BIN" "$HOME" "$TMPDIR"
   : >"$LOG"
-  for cmd in bash unzip rm mktemp stat readlink id; do ln -s "$(type -P "$cmd")" "$tools/$cmd"; done
+  for cmd in bash cat unzip rm mktemp stat readlink id; do ln -s "$(type -P "$cmd")" "$tools/$cmd"; done
   for cmd in curl uname npm; do ln -s "$FIX/$cmd" "$tools/$cmd"; done
   case $name in present|npm*|other-npm-*|broken|old|item17-failed|unsafe-bin|unsafe-parent|upg-bin) ln -s "$FIX/bun" "$tools/bun" ;; esac
   local -a args=(--yes)
@@ -119,6 +121,16 @@ run_case() (
     unattended) printf 'y\n' | env PATH="$tools" /usr/bin/setsid --wait bash "$INSTALLER" >"$out" 2>&1 || status=$? ;;
     *) env PATH="$path" bash -s -- "${args[@]}" <"$INSTALLER" >"$out" 2>&1 || status=$? ;;
   esac
+  # The beta notice shows once, before the plan and the question, on stderr only.
+  case $name in unsupported|arch) ;; *)
+    local text; text=$(tr -d '\r' <"$out" | tr '\n' ' ')
+    if [[ $text != *"$notice"*'Install plan'* || ${text%%"$notice"*} == *'Install plan'* || ${text#*"$notice"} == *'Beta software.'* ]]; then
+      cat "$out" >&2; printf 'FAIL %s: no beta notice before the plan\n' "$name" >&2; exit 1
+    fi ;;
+  esac
+  if [[ $name == unattended ]] && PATH="$tools" /usr/bin/setsid --wait bash "$INSTALLER" 2>/dev/null | grep -Fq 'Beta software.'; then
+    printf 'FAIL %s: beta notice on stdout\n' "$name" >&2; exit 1
+  fi
   local actual; actual=$(paste -sd, "$LOG")
   [[ $actual == "$expected" ]] || { cat "$out" >&2; printf 'FAIL %s: %s, expected %s\n' "$name" "$actual" "$expected" >&2; exit 1; }
   if [[ $expected == *version || $expected == *,offer ]]; then
