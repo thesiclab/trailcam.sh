@@ -3,8 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Trailcam is a terminal coding agent. Trace code, make edits, and run tests in your checkout while following the work in a split-screen terminal." />
-    <title>Trailcam · A coding agent for your terminal</title>
+    <meta name="description" content="Trailcam is a coding agent that runs multiple sessions in one terminal. Trace code in one chat while tests run in another, with your choice of model." />
+    <meta property="og:title" content="Trailcam · Multiple coding sessions in one terminal" />
+    <meta property="og:description" content="Trace code in one chat while tests run in another. Trailcam keeps both sessions running in one terminal, with your choice of model." />
+    <meta name="twitter:card" content="summary" />
+    <title>Trailcam · Multiple coding sessions in one terminal</title>
     <link rel="stylesheet" href="/style.css" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script
@@ -38,7 +41,7 @@
           <div>
             <p class="eyebrow">The harness for AI, powered by AI</p>
             <h1 id="hero-title">Every job <br />is a trail.</h1>
-            <p class="intro">Trailcam, the path to your design.<br />A terminal coding agent with your choice of model.</p>
+            <p class="intro">Trailcam, the path to your design.<br />Run multiple coding sessions in one terminal with your choice of model.</p>
             <div id="install" class="install">
               <div class="install-label">
                 <h2 class="eyebrow">Install</h2>
@@ -127,6 +130,10 @@ git diff HEAD</code></pre>
               <h3>Run the relevant checks</h3>
               <p>“Run the importer tests. Tell me what passed and explain any failures before changing anything else.”</p>
             </article>
+          </div>
+          <div class="workflow-notes" id="live-chats">
+            <p><strong>Work in two chats at once.</strong> While one chat runs the importer tests, use another to trace a CSV row. Each chat keeps its own draft, history and tool activity.</p>
+            <p><strong>Switch without stopping the work.</strong> In fullscreen, press <kbd>Shift+F5</kbd> or type <code>/new</code> to open a chat. Click a tree or use <kbd>Shift+F7</kbd> and <kbd>Shift+F8</kbd> to switch.</p>
           </div>
           <div class="workflow-notes">
             <p><strong>Keep a session within reach.</strong> With Open WebUI set up, <code>/bridge</code> lets you talk to the running session from your phone. With a Telegram inbox configured, <code>/inbox</code> brings screenshots or files into the session.</p>

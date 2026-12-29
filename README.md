@@ -1,6 +1,6 @@
 # trailcam.sh
 
-The product site for [Trailcam](https://github.com/thesiclab/trailcam), The SiC Lab’s terminal coding agent. It covers installation, a first session, and optional companions. The landing page works without JavaScript. Only `public/` goes to the web. There are no external fonts or build step.
+The product site for [Trailcam](https://github.com/thesiclab/trailcam), The SiC Lab’s coding agent. Trailcam runs multiple sessions in one terminal, so you can trace code in one chat while tests run in another. The site covers installation, a first session, and optional companions. The landing page works without JavaScript. Only `public/` goes to the web. There are no external fonts or build step.
 
 The site counts visits with The SiC Lab’s self-hosted Umami through a same-origin proxy. Analytics use no cookies, make no third-party requests from the visitor’s browser, and honor Do Not Track.
 
